@@ -59,6 +59,19 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #title .menu button:hover,#title .menu button:focus{color:#ffe2a8;text-shadow:0 0 14px #f0a83a;outline:none}
 #title .menu #bNew::before,#title .menu #bCont::before{content:'— '}#title .menu #bNew::after,#title .menu #bCont::after{content:' —'}
 .opts{display:flex;gap:6px;margin-top:10px}#title .opts button{font-size:11px!important;letter-spacing:.2em!important;opacity:.65}
+#hlp{position:fixed;inset:0;z-index:60;background:#07060b;display:none;flex-direction:column;color:#e6dcc8;font-family:inherit}
+#hlp .hh{padding:14px 16px 8px;text-align:center;letter-spacing:.3em;color:#ffe2a8;font-size:15px}
+#hlp .tabs{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto;justify-content:center;flex-wrap:wrap}
+#hlp .tabs button{background:#22202e;color:#a79fbd;border:1px solid #4a4760;padding:7px 10px;font-size:12px;border-radius:4px;font-family:inherit}
+#hlp .tabs button.on{color:#ffe2a8;border-color:#c89a4a}
+#hlp .hb{flex:1;overflow-y:auto;padding:6px 18px 14px;font-size:14px;line-height:1.5;max-width:560px;margin:0 auto;width:100%;box-sizing:border-box}
+#hlp .hb h4{margin:12px 0 4px;color:#ffe2a8;font-weight:600;font-size:14px}#hlp .hb p{margin:4px 0}#hlp .hb table{width:100%;border-collapse:collapse;font-size:13px}
+#hlp .hb td{padding:5px 4px;border-bottom:1px solid #2c2a3a;vertical-align:top}#hlp .hb td:first-child{color:#ffe2a8;white-space:nowrap;padding-right:8px}
+#hlp .hx{margin:8px auto 14px;background:#22202e;color:#f3e6cf;border:1px solid #6f6c88;padding:10px 26px;font-size:15px;border-radius:4px;font-family:inherit}
+#rot{display:none;font-size:12px;letter-spacing:.22em;color:#ffe2a8;opacity:.85;text-transform:uppercase;margin:0 0 6px;animation:rotp 2.4s ease-in-out infinite}
+@keyframes rotp{50%{opacity:.35}}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:block}}
+#title .menu #bHelp::before{content:'— '}#title .menu #bHelp::after{content:' —'}
 #tw{font-size:11px!important;letter-spacing:.14em;opacity:.45!important;max-width:340px!important;text-align:center}
 @keyframes fl{0%,100%{opacity:1}4%{opacity:.2}6%{opacity:1}48%{opacity:1}50%{opacity:.35}52%{opacity:.95}}
 @keyframes jit{0%,92%,100%{transform:none}93%{transform:translate(2px,-1px) skewX(4deg)}95%{transform:translate(-3px,1px)}97%{transform:translate(1px,0) skewX(-3deg)}}
@@ -76,8 +89,9 @@ body.sl .hud,body.sl #stick,body.sl .btn,body.sl #hotbar{visibility:hidden!impor
 <div id="stick"><div id="knob"></div></div>
 <button class="btn" id="bA"></button><button class="btn" id="bF"></button><button class="btn" id="bI"></button><button class="btn" id="mute">🔊</button>
 <button id="skip" style="display:none">Пропустить ▸</button><div id="flash"></div><div id="fade"></div>
-<div id="inv"><h3>РЮКЗАК</h3><div class="row" id="invrow"></div><div id="invd"></div><div class="row"><button id="invuse">Использовать</button><button id="invdrop">Выбросить</button><button id="invmem">Воспоминания</button><button id="invclose">Закрыть</button></div></div>
-<div id="title"><div id="tl"><h1 id="th"></h1><p id="ts">— Не отходи далеко —</p></div><div class="menu"><button id="bNew">Начать</button><button id="bCont" style="display:none">Продолжить</button><div class="opts"><button id="oVoice">Озвучка</button><button id="oSnd">Звук</button></div></div><p id="tw">История об утрате. Лучше играть в наушниках, в тёмной комнате.</p></div>
+<div id="inv"><h3>РЮКЗАК</h3><div class="row" id="invrow"></div><div id="invd"></div><div class="row"><button id="invuse">Использовать</button><button id="invdrop">Выбросить</button><button id="invmem">Воспоминания</button><button id="invhelp">Подсказки</button><button id="invclose">Закрыть</button></div></div>
+<div id="title"><div id="tl"><h1 id="th"></h1><p id="ts">— Не отходи далеко —</p></div><div class="menu"><p id="rot">↻ Разверните телефон</p><button id="bNew">Начать</button><button id="bCont" style="display:none">Продолжить</button><button id="bHelp">Подсказки</button><div class="opts"><button id="oVoice">Озвучка</button><button id="oSnd">Звук</button></div></div><p id="tw">История об утрате. Лучше играть в наушниках, в тёмной комнате.</p></div>
+<div id="hlp"><div class="hh">ПОДСКАЗКИ</div><div class="tabs" id="htabs"></div><div class="hb" id="hbody"></div><button class="hx" id="hclose">Закрыть</button></div>
 <div id="endcard"><h2>ПОСЛЕДНИЙ СВЕТ</h2><p>Мама всегда рядом — в каждом тёплом окне, которое горит для тебя.</p><button id="bAgain" style="background:#22202e;color:#f3e6cf;border:1px solid #6f6c88;padding:10px 18px;font-size:15px;border-radius:4px">Начать заново</button></div>
 <script>
 'use strict';
@@ -760,7 +774,7 @@ function unlockNook(){if(G.flags.nook)return;G.flags.nook=1;
  const pts=[['bed',17,31],['bed',18,31],['tbl',19,31],['rug',17,32],['rug',18,32],['teddy',19,32]];
  for(const [k,x,y] of pts){if(k==='rug')continue;addProp({k:k==='tbl'?'ped':k==='bed'?'box':k,x,y,h:k==='bed'?9:k==='teddy'?16:10,nook:1})}
  toast('Среди касс появился уголок… из моей комнаты')}
-function update(dt){if(!G||G.mode!=='play')return;G.t+=dt;G.playT+=dt;
+function update(dt){if(!G||G.mode!=='play'||G.helpPause)return;G.t+=dt;G.playT+=dt;
  for(let i=timers.length-1;i>=0;i--){timers[i].t-=dt;if(timers[i].t<=0){const f=timers[i].f;timers.splice(i,1);f()}}
  subUpdate(dt);if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').className='hud'}
  if(G.siren>0)G.siren-=dt;if(G.hint>0)G.hint-=dt;if(G.matchT>0){G.matchT-=dt;if(G.matchT<=0)G.matchT=0}
@@ -1013,6 +1027,38 @@ function fireflyDraw(){if(FF.a<=0)return;const bz=12+Math.sin(G.t*4)*2,fl=.75+.2
  g.fillStyle='rgba(255,255,220,'+FF.a+')';g.fillRect(s[0]-1,s[1]-1,2,2);
  const w=Math.sin(G.t*40)>0?1:0;g.fillStyle='rgba(210,255,230,'+(.6*FF.a)+')';g.fillRect(s[0]-2,s[1]-2-w,1,1);g.fillRect(s[0]+1,s[1]-2-w,1,1);
  g.restore()}
+/* ---------- ПОДСКАЗКИ ---------- */
+const HELP=[
+['Цель',`<h4>Что делать</h4><p>Тёма потерялся в супермаркете. Найди маму. Свет в магазине гаснет, поэтому нужно искать источники света, двигаться от зоны к зоне и открывать закрытые проходы.</p>
+<h4>Как идти</h4><p>Проходи зоны по порядку. Строчка справа вверху подсказывает текущую цель. Закрытые проходы открываются ключом, картой доступа или после нужного события.</p>
+<h4>Воспоминания</h4><p>Иногда рядом с особыми местами и предметами можно нажать «Смотреть». Это воспоминание о маме. Каждое возвращает 1 сердце и складывается в рюкзаке, во вкладке «Воспоминания».</p>
+<h4>Сохранение</h4><p>Игра сохраняется сама на контрольных точках (появляется надпись «Контрольная точка»). Кнопка «Продолжить» в меню загрузит последнюю.</p>`],
+['Управление',`<table><tr><td>Стик</td><td>Идти. Левый нижний угол экрана.</td></tr><tr><td>✋ Взять</td><td>Взять предмет, открыть, посмотреть. Работает рядом с предметом, если он освещён.</td></tr><tr><td>🔦 Свет</td><td>Включить или выключить выбранный источник света.</td></tr><tr><td>🎒 Рюкзак</td><td>Предметы, описание, «Использовать», «Выбросить», вкладка «Воспоминания».</td></tr><tr><td>Слоты внизу</td><td>6 мест. Нажми на слот, чтобы выбрать предмет в руку.</td></tr><tr><td>Компьютер</td><td>Стрелки или WASD, E или пробел, F — свет, I — рюкзак, Esc — пропуск ролика.</td></tr></table>
+<p>Совет: играй в наушниках, в тёмной комнате. Лучше держать телефон горизонтально.</p>`],
+['Сердца и темнота',`<h4>Сердца</h4><p>У Тёмы 5 сердец, вверху слева. Они могут быть дробными.</p>
+<h4>Темнота</h4><p>После того как свет погас, 5 секунд в темноте ничего не происходит. Потом сердца начинают убывать, сначала медленно. Чем дольше стоишь в темноте, тем быстрее они уходят.</p>
+<h4>Как вернуть</h4><p>Сами сердца не восстанавливаются. Одно сердце возвращается за каждое найденное воспоминание. Свет в руках или рядом с лампой останавливает потерю.</p>
+<h4>Если сердца кончились</h4><p>Тёма теряет сознание, возвращается на последнюю контрольную точку с 3 сердцами и получает 3 спички, если у него нет света. Прогресс не пропадает.</p>
+<h4>Светлячок</h4><p>Если в темноте осталось 2 сердца или меньше и в руках нет света, появляется светлячок. Он летит впереди и ведёт к ближайшему источнику света: предмету, лампе или выходу. Когда зажжёшь свет, он исчезнет.</p>
+<h4>Видимость</h4><p>Предметы видны и доступны только там, где на них падает свет.</p>`],
+['Предметы',`<table><tr><td>Спички</td><td>Слабый свет вокруг героя. Одна спичка горит 12 секунд, и можно зажечь только одну за раз.</td></tr>
+<tr><td>Зажигалка</td><td>Небольшой круг света. Заряд 100%, расходуется около 1,1% в секунду, то есть хватит примерно на 90 секунд работы.</td></tr>
+<tr><td>Фонарик</td><td>Самый яркий свет, конус вперёд, самая большая дальность. Заряд 100% расходуется около 0,6% в секунду, это примерно 165 секунд. Батарейки добавляют 60%.</td></tr>
+<tr><td>Батарейки</td><td>Выбери в рюкзаке и нажми «Использовать». Если есть фонарик, он зарядится на 60%. Фонарик должен быть в рюкзаке.</td></tr>
+<tr><td>Игрушечный фонарик</td><td>Слабый узкий луч. Заряд около 70 секунд. Заменить батарейку нельзя.</td></tr>
+<tr><td>Ночник</td><td>Мягкий круг света, не гаснет сам. Его можно взять с собой, но он нужен ещё в одном месте.</td></tr>
+<tr><td>Светящаяся игрушка</td><td>Очень слабое свечение, не гаснет. Освещает только самое близкое.</td></tr>
+<tr><td>Ключ и карта</td><td>Нужны для служебной двери и прохода у касс.</td></tr></table>
+<p>В руках работает только выбранный предмет. Время указано, пока свет включён. Выключенный свет заряд не тратит.</p>`],
+['Магазин',`<h4>Свет в магазине</h4><p>Пока горят лампы, всё видно. После отключения питания работают только твои источники света, редкие вспышки ламп и светящиеся вывески.</p>
+<h4>Что происходит в темноте</h4><p>Слышны шаги, шёпот и скрип тележек. Иногда лампы мигают, тележки двигаются сами. Это пугает, но не наносит урон. Урон наносит только долгое пребывание в темноте.</p>
+<h4>Тележки</h4><p>Некоторые тележки можно толкать. Двигать их можно, подойдя вплотную.</p>`]];
+let helpTab=0,helpBack=null;
+function helpRender(){const t=$('htabs');t.innerHTML='';HELP.forEach((h,i)=>{const b=document.createElement('button');b.textContent=h[0];b.className=i===helpTab?'on':'';b.onclick=()=>{helpTab=i;helpRender()};t.appendChild(b)});$('hbody').innerHTML=HELP[helpTab][1];$('hbody').scrollTop=0}
+function helpOpen(){try{Aud.init()}catch(e){}helpRender();$('hlp').style.display='flex';helpBack=(typeof G!=='undefined'&&G&&MODE==='play')?1:0;if(helpBack)G.helpPause=1}
+function helpClose(){$('hlp').style.display='none';if(typeof G!=='undefined'&&G)G.helpPause=0}
+$('bHelp').onclick=helpOpen;$('invhelp').onclick=helpOpen;$('hclose').onclick=helpClose;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('hlp').style.display==='flex')helpClose()});
 /* ---------- SCENES ---------- */
 let SC=null;
 function tickCommon(dt){for(let i=timers.length-1;i>=0;i--){timers[i].t-=dt;if(timers[i].t<=0){const f=timers[i].f;timers.splice(i,1);f()}}subUpdate(dt)}
