@@ -795,6 +795,7 @@ function update(dt){if(!G||G.mode!=='play')return;G.t+=dt;G.playT+=dt;
  if(Math.floor(hh)!==Math.floor(G.hearts)&&G.hearts<hh)Aud.play('heart');
  G.litNow=lit;G.hbT-=dt;G.brT-=dt;
  const fear=f.black?clamp(Math.max((G.darkT-3)/14,(2-G.hearts)/2),0,1):0;G.fear=fear;
+ fireflyUpdate(dt);
  if(fear>.05&&G.hbT<=0){Aud.play('heart');G.hbT=1.05-fear*.6}
  if((G.hearts<=1.6||G.darkT>12)&&G.brT<=0&&!G.lock){Aud.play('breath');G.brT=1.5-fear*.7}
  if(G.hearts<=1.2&&f.black)cam.shake=Math.max(cam.shake,.28+(1.2-G.hearts)*.25);
@@ -862,7 +863,7 @@ function collectLights(){const L=[],ps=S(G.px,G.py,0);let lit=false;const f=G.fl
  for(const q of sources()){const fl=q.t==='match'?.85+.15*Math.sin(G.t*40):1;
   if(q.cone){L.push({x:o[0],y:o[1],cone:1,ang,len:q.len,a:q.a,col:q.col,held:1});L.push({x:o[0],y:o[1],r:q.r,a:.7,col:q.col,held:1})}
   else L.push({x:o[0],y:o[1],r:q.r*fl,a:q.a,col:q.col,held:1});lit=true}
- G.litCache=lit;return L}
+ fireflyLight(L);G.litCache=lit;return L}
 function drawBubbleText(t,x,y,col,bg){g.font='bold 6px sans-serif';g.textAlign='center';const w=g.measureText(t).width+6;R(g,x-w/2,y-6,w,9,bg);g.fillStyle=col;g.fillText(t,x,y+1)}
 function drawGame(){const f=G.flags;g.save();if(cam.shake>0)g.translate((Math.random()-.5)*4*cam.shake,(Math.random()-.5)*4*cam.shake);
  drawFloor();if(propsDirty)sortProps();
@@ -891,6 +892,7 @@ function drawGame(){const f=G.flags;g.save();if(cam.shake>0)g.translate((Math.ra
  Ls=collectLights();for(const e of ents){e.vis=litAt(e.cx,e.cy,e.k==='gate'?14:e.k==='exitdoor'?16:7)}
  const tint='rgba('+(lerp(255,50,pr)|0)+','+(lerp(170,90,pr)|0)+','+(lerp(90,175,pr)|0)+','+lerp(.07,.17,pr)+')';
  applyLighting(Ls,dark,tint,.3+(G.litNow?0:.25));
+ fireflyDraw();
  // post
  if(G.siren>0||(f.black&&gates.g1.open&&G.surgeT>0&&pr>.4))drawSiren(clamp(G.siren>0?G.siren:.6,0,1),G.t);
  if(G.fear>0){const fr=G.fear;g.globalAlpha=Math.min(.85,fr*.9);g.drawImage(VG,-6*fr,-6*fr,VW+12*fr,VH+12*fr);g.globalAlpha=1;
@@ -972,6 +974,38 @@ setHudVisible(false);requestAnimationFrame(frame);
 
 function renderMem(){const el=$('invd');let h='<b>Воспоминания: '+G.nMem+' / 13</b><br>';let n=0;for(const k in MEM)if(G.mem[k]){h+='• '+MEM[k]+'<br>'}else n++;if(n)h+='<span style="opacity:.5">…и ещё '+n+' пока скрыты во тьме</span>';el.innerHTML=h}
 $('invmem').onclick=renderMem;
+/* ---------- СВЕТЛЯЧОК: появляется в темноте при малом здоровье и ведёт к ближайшему источнику света ---------- */
+const FF={a:0,x:0,y:0,on:false,tgt:null,tr:[],hint:0};
+const FF_ITEMS={flash:1,lighter:1,nlight:1,glow:1,match:1,toyflash:1};
+function fireflyTargets(){const T=[],f=G.flags;
+ for(const e of ents)if(e.k==='item'&&!e.got&&(!e.hidden||e.rev)&&FF_ITEMS[e.id])T.push({x:e.cx,y:e.cy,w:'item'});
+ if(G.power>0)for(const l of lamps)T.push({x:l.x,y:l.y,w:'lamp'});
+ if(f.placed)T.push({x:38.5,y:21.5,w:'placed'});
+ if(gates&&gates.g3&&gates.g3.open)T.push({x:1.5,y:29.5,w:'exit'});
+ return T}
+function fireflyNearest(){let b=null,bd=1e9;for(const t of fireflyTargets()){const d=Math.hypot(t.x-G.px,t.y-G.py);if(d<bd){bd=d;b=t}}return b}
+function fireflyUpdate(dt){const f=G.flags;
+ const want=f.black&&!G.lock&&!isLit()&&G.hearts<=2.2&&G.darkT>1.5;
+ const was=FF.a;FF.a=clamp(FF.a+(want?dt*.6:-dt*1.2),0,1);
+ if(FF.a<=0){FF.on=false;FF.tr.length=0;return}
+ if(!FF.on){FF.on=true;FF.x=G.px+G.fx*.8;FF.y=G.py+G.fy*.8-.3;FF.tr.length=0;Aud.tone&&Aud.tone(1568,.7,'sine',.05);Aud.tone&&setTimeout(()=>Aud.tone(2093,.9,'sine',.04),180);
+  if(!FF.hint){FF.hint=1;say('Тёма','Светлячок… Он куда-то зовёт. Пойду за ним.',3.6)}}
+ FF.tgt=fireflyNearest();
+ let tx=G.px+G.fx*1.2,ty=G.py+G.fy*1.2;
+ if(FF.tgt){const dx=FF.tgt.x-G.px,dy=FF.tgt.y-G.py,d=Math.hypot(dx,dy);
+  if(d<2.2){tx=FF.tgt.x;ty=FF.tgt.y}else{const k=Math.min(2.4,d*.5)/d;tx=G.px+dx*k;ty=G.py+dy*k}}
+ const t=G.t;tx+=Math.sin(t*2.3)*.28;ty+=Math.cos(t*1.9)*.28;
+ const sp=1-Math.exp(-dt*(FF.tgt&&Math.hypot(tx-FF.x,ty-FF.y)>3?6:2.6));FF.x+=(tx-FF.x)*sp;FF.y+=(ty-FF.y)*sp;
+ FF.tr.push([FF.x,FF.y]);if(FF.tr.length>14)FF.tr.shift()}
+function fireflyLight(L){if(FF.a<=0)return;const s=S(FF.x,FF.y,12+Math.sin(G.t*4)*2);L.push({x:s[0],y:s[1],r:34,a:.5*FF.a,col:[200,255,140]})}
+function fireflyDraw(){if(FF.a<=0)return;const bz=12+Math.sin(G.t*4)*2,fl=.75+.25*Math.sin(G.t*17);
+ g.save();g.globalCompositeOperation='lighter';
+ for(let i=0;i<FF.tr.length;i++){const q=S(FF.tr[i][0],FF.tr[i][1],bz),k=i/FF.tr.length;g.fillStyle='rgba(190,255,120,'+(.22*k*FF.a)+')';g.fillRect(q[0]-.5,q[1]-.5,1,1)}
+ const s=S(FF.x,FF.y,bz);
+ const gr=g.createRadialGradient(s[0],s[1],0,s[0],s[1],13);gr.addColorStop(0,'rgba(220,255,150,'+(.85*FF.a*fl)+')');gr.addColorStop(1,'rgba(150,255,100,0)');g.fillStyle=gr;g.fillRect(s[0]-13,s[1]-13,26,26);
+ g.fillStyle='rgba(255,255,220,'+FF.a+')';g.fillRect(s[0]-1,s[1]-1,2,2);
+ const w=Math.sin(G.t*40)>0?1:0;g.fillStyle='rgba(210,255,230,'+(.6*FF.a)+')';g.fillRect(s[0]-2,s[1]-2-w,1,1);g.fillRect(s[0]+1,s[1]-2-w,1,1);
+ g.restore()}
 /* ---------- SCENES ---------- */
 let SC=null;
 function tickCommon(dt){for(let i=timers.length-1;i>=0;i--){timers[i].t-=dt;if(timers[i].t<=0){const f=timers[i].f;timers.splice(i,1);f()}}subUpdate(dt)}
