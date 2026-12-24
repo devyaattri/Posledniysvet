@@ -427,6 +427,7 @@ function propSpriteOld(p){const v=((hash(p.x,p.y,5)*6)|0);
  case 'wall':{const wv=(hash(p.x,p.y,8)*8|0);const zz=wallZone(p),wc=zz?mixHex(mixHex(p.col,zz.f[0],.35),'#18161e',.2):p.col;return sprite('wall'+p.h+wc+wv+(p.back?1:0),p.h,(g,pj,h)=>{isoBox(g,0,0,1,1,h,0,wc,pj);
   band(g,pj,0,4,'rgba(0,0,0,.38)');band(g,pj,4,5,'rgba(255,255,255,.08)');band(g,pj,h*.45,h*.45+1,'rgba(0,0,0,.22)');band(g,pj,5,h*.45,'rgba(255,255,255,.035)');band(g,pj,h-7,h-5,'rgba(255,255,255,.09)');
   for(let i=0;i<16;i+=4)for(const sd of [0,1]){const x=sd?31-i:i;R(g,x,h+12+i/2-h+2,1,h-6,'rgba(0,0,0,.07)')}
+  for(let y=8;y<h-8;y+=4)band(g,pj,y,y+1,'rgba(0,0,0,.11)');for(let y=10;y<h-8;y+=8)band(g,pj,y+1,y+2,'rgba(255,255,255,.035)');band(g,pj,h-3,h,'rgba(0,0,0,.22)');
   if(zz&&(zz.id==='S'||zz.id==='T')){for(let r=0;r<(h-5)/4;r++){const z0=5+r*4;band(g,pj,z0,z0+1,'rgba(0,0,0,.28)');for(const sd of [0,1])for(let i=(r&1?2:6);i<16;i+=8)wf(g,h,sd,i,i,z0,z0+4,'rgba(0,0,0,.22)')}}
   else{for(let z0=9;z0<h*.45;z0+=5)band(g,pj,z0,z0+1,'rgba(0,0,0,.14)');for(const sd of [0,1])for(let i=3;i<16;i+=4)wf(g,h,sd,i,i,5,h*.45,'rgba(0,0,0,.1)')}
   if(h<20)return;const sd=p.back&&p.x===0?1:0;
@@ -511,7 +512,7 @@ function drawBoyOld(g,fx,fy,dir,fr,moving,sit){
  else R(g,fx-4,fy-19+bob,8,5,'#7a4a24')}
 function drawMom(g,fx,fy,dir,fr,moving){
  if(typeof UIMG!=='undefined'&&UIMG.img.complete&&UIMG.img.naturalWidth){const f=UIMG.fr.mom,bob=moving&&Math.abs(Math.sin(fr*Math.PI*2))>.6?-1:0,px=Math.round(fx),py=Math.round(fy)+1+bob,right=dir===0||dir===2;
-  g.save();g.imageSmoothingEnabled=false;if(right){g.translate(px,0);g.scale(-1,1);g.drawImage(UIMG.img,f[0],f[1],f[2],f[3],-(f[2]>>1),py-f[3],f[2],f[3])}else g.drawImage(UIMG.img,f[0],f[1],f[2],f[3],px-(f[2]>>1),py-f[3],f[2],f[3]);g.restore();return}
+  g.save();g.imageSmoothingEnabled=false;if(moving){const sw=Math.sin(fr*Math.PI*4)*.07;g.translate(px,py);g.rotate(sw);g.translate(-px,-py)}if(right){g.translate(px,0);g.scale(-1,1);g.drawImage(UIMG.img,f[0],f[1],f[2],f[3],-(f[2]>>1),py-f[3],f[2],f[3])}else g.drawImage(UIMG.img,f[0],f[1],f[2],f[3],px-(f[2]>>1),py-f[3],f[2],f[3]);g.restore();return}
  return drawMomOld(g,fx,fy,dir,fr,moving)}
 function drawMomOld(g,fx,fy,dir,fr,moving){
  const front=dir<2,m=moving?Math.sin(fr*Math.PI*2):0,bob=moving&&Math.abs(m)>.6?-1:0;
@@ -868,6 +869,7 @@ function collectLights(){const L=[],ps=S(G.px,G.py,0);let lit=false;const f=G.fl
   if(q.cone){L.push({x:o[0],y:o[1],cone:1,ang,len:q.len,a:q.a,col:q.col,held:1});L.push({x:o[0],y:o[1],r:q.r,a:.7,col:q.col,held:1})}
   else L.push({x:o[0],y:o[1],r:q.r*fl,a:q.a,col:q.col,held:1});lit=true}
  fireflyLight(L);G.litCache=lit;return L}
+function floorPools(){if(G.power<=0)return;g.save();g.globalCompositeOperation='lighter';for(const l of lamps){const s=S(l.x,l.y,0);if(s[0]<-60||s[0]>VW+60||s[1]<-40||s[1]>VH+40)continue;const rx=l.r*.8,gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,'rgba(255,225,160,'+(.13*(G.flags.black?.5:1))+')');gr.addColorStop(1,'rgba(255,225,160,0)');g.save();g.translate(s[0],s[1]);g.scale(1,.5);g.fillStyle=gr;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()}g.restore()}
 function drawBubbleText(t,x,y,col,bg){g.font='bold 6px sans-serif';g.textAlign='center';const w=g.measureText(t).width+6;R(g,x-w/2,y-6,w,9,bg);g.fillStyle=col;g.fillText(t,x,y+1)}
 function drawGame(){const f=G.flags;g.save();if(cam.shake>0)g.translate((Math.random()-.5)*4*cam.shake,(Math.random()-.5)*4*cam.shake);
  drawFloor();if(propsDirty)sortProps();
@@ -896,6 +898,7 @@ function drawGame(){const f=G.flags;g.save();if(cam.shake>0)g.translate((Math.ra
  Ls=collectLights();for(const e of ents){e.vis=litAt(e.cx,e.cy,e.k==='gate'?14:e.k==='exitdoor'?16:7)}
  const tint='rgba('+(lerp(255,50,pr)|0)+','+(lerp(170,90,pr)|0)+','+(lerp(90,175,pr)|0)+','+lerp(.07,.17,pr)+')';
  applyLighting(Ls,dark,tint,.3+(G.litNow?0:.25));
+ floorPools();
  fireflyDraw();
  // post
  if(G.siren>0||(f.black&&gates.g1.open&&G.surgeT>0&&pr>.4))drawSiren(clamp(G.siren>0?G.siren:.6,0,1),G.t);
