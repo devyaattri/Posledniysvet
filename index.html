@@ -32,9 +32,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 .btn{position:fixed;width:58px;height:58px;border-radius:50%;background:rgba(20,18,32,.7);border:2px solid #f0b429;color:#f3e6cf;font-size:20px;pointer-events:auto;z-index:6;touch-action:none;display:flex;align-items:center;justify-content:center}
 #bA{right:calc(18px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom))}
 #bF{right:calc(86px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom))}
+#bS{right:calc(86px + env(safe-area-inset-right));bottom:calc(180px + env(safe-area-inset-bottom));width:44px;height:44px;font-size:18px;border-color:#6f6c88}#bS.on{box-shadow:0 0 12px #ffe2a8;border-color:#ffe2a8}
+#sub.fake{color:#d58cff;font-style:italic}
 #bI{right:calc(86px + env(safe-area-inset-right));bottom:calc(44px + env(safe-area-inset-bottom));width:44px;height:44px;font-size:15px;border-color:#6f6c88}
 #mute{right:calc(8px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:34px;height:34px;font-size:14px;border-color:#6f6c88}
-@media (pointer:fine) and (min-width:900px){#stick,#bA,#bF,#bI{display:none}}
+@media (pointer:fine) and (min-width:900px){#stick,#bA,#bF,#bI,#bS{display:none}}
 #inv{position:fixed;inset:0;background:rgba(5,4,10,.86);z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:16px;text-align:center}
 #inv.on{display:flex}#inv h3{margin:0;font-weight:normal;letter-spacing:.2em}
 #invd{max-width:420px;font-size:14px;min-height:60px;line-height:1.4;opacity:.9}
@@ -87,7 +89,7 @@ body.sl .hud,body.sl #stick,body.sl .btn,body.sl #hotbar{visibility:hidden!impor
 <div id="hotbar" class="hud"></div>
 <div id="help" class="hud">WASD / стрелки — идти<br>E — взаимодействовать<br>F — свет вкл/выкл<br>1–6 — слот · I — рюкзак</div>
 <div id="stick"><div id="knob"></div></div>
-<button class="btn" id="bA"></button><button class="btn" id="bF"></button><button class="btn" id="bI"></button><button class="btn" id="mute">🔊</button>
+<button class="btn" id="bA"></button><button class="btn" id="bF"></button><button class="btn" id="bI"></button><button class="btn" id="bS">🤫</button><button class="btn" id="mute">🔊</button>
 <button id="skip" style="display:none">Пропустить ▸</button><div id="flash"></div><div id="fade"></div>
 <div id="inv"><h3>РЮКЗАК</h3><div class="row" id="invrow"></div><div id="invd"></div><div class="row"><button id="invuse">Использовать</button><button id="invdrop">Выбросить</button><button id="invmem">Воспоминания</button><button id="invhelp">Подсказки</button><button id="invclose">Закрыть</button></div></div>
 <div id="title"><div id="tl"><h1 id="th"></h1><p id="ts">— Не отходи далеко —</p></div><div class="menu"><p id="rot">↻ Разверните телефон</p><button id="bNew">Начать</button><button id="bCont" style="display:none">Продолжить</button><button id="bHelp">Подсказки</button><div class="opts"><button id="oVoice">Озвучка</button><button id="oSnd">Звук</button></div></div><p id="tw">История об утрате. Лучше играть в наушниках, в тёмной комнате.</p></div>
@@ -659,7 +661,7 @@ const SL={
   Q(68,45+s,2,1,'#b04a4a');Q(70,46+s,20,1,'#c06060');Q(90,45+s,2,1,'#b04a4a');Q(72,45+s,16,1,'#f8f0e8');Q(56,54,48,4,'#c0262d');
   SQ.fillStyle='rgba(255,255,255,.07)';SQ.beginPath();SQ.moveTo(38,16);SQ.lineTo(70,16);SQ.lineTo(48,60);SQ.lineTo(36,60);SQ.fill();
   Q(0,84,160,36,'#0d0c12');Q(60,98,40,5,'#ffb060');Q(0,70,22,50,'#1a1820');Q(138,70,22,50,'#1a1820');sglow(138,14,40,'255,170,90',.18+.08*Math.sin(t*2))}};
-const MEMSLIDE={m1:'i_hug',m3:'i_hug',m5:'i_cake',m6:'i_car',m7:'i_hug',m8:'i_crash',m9:'i_crash',m10:'i_car',m11:'i_hosp',m12:'i_hosp',m13:'i_hosp'};
+const MEMSLIDE={m1:'i_hug',m3:'i_hug',m5:'i_cake',m6:'i_car',m7:'i_hug',m8:'i_crash',m9:'i_crash',m10:'i_car',m11:'i_hosp',m12:'i_hosp',m13:'i_hosp',m15:'i_aisle',m16:'i_hug',m17:'i_cake'};
 function drawSlide(name,t,dur){const a=clamp(Math.min(t/.9,(dur-t)/.9),0,1);g.fillStyle='#000';g.fillRect(0,0,VW,VH);
  if(name.startsWith('i_')){const im=SCN[name];if(!(im&&im.complete&&im.naturalWidth))return;const k=t/dur,sc=Math.max(VW/im.naturalWidth,VH/im.naturalHeight)*(1.04+.1*k),w=im.naturalWidth*sc,h=im.naturalHeight*sc;
   const px=VH>VW?(.08+.34*k):.5+(k-.5)*.1;illus(im,1+.1*k,VH>VW?.5:px,a);
@@ -680,8 +682,10 @@ const IT={match:{n:'Спички',st:1,d:'Очень слабый, недолг�
  glow:{n:'Светящаяся игрушка',tog:1,d:'Очень слабое постоянное свечение. Освещает только самое близкое.'},
  batt:{n:'Батарейки',st:1,d:'Подзарядят фонарик.'},
  key:{n:'Служебный ключ',d:'Брелок-медведь. Откроет служебную дверь.'},
- card:{n:'Карта доступа',d:'Красная полоса. Для двери у касс.'}};
-const MEM={m1:'Мамины руки. Тёплые. Пахнут ванилью.',m2:'Я катил её по полу всю дорогу. Мама смеялась.',m3:'«Сам!» — кричал я. Мама улыбалась и ждала.',
+ card:{n:'Карта доступа',d:'Красная полоса. Для двери у касс.'},
+ windup:{n:'Заводная игрушка',st:1,d:'«Использовать» — игрушка затикает в стороне и отвлечёт медведя или робота на несколько секунд.'},
+ bkey:{n:'Заводной ключ',d:'Ключ-бабочка. Подходит к огромному плюшевому медведю.'}};
+const MEM={m15:'Мы потерялись вдвоём. Кто-то держал меня за руку, пока я не увидел свет.',m16:'Игрушки вернулись на полки. Дома у меня тоже был мишка. Мама зашивала ему ухо.',m17:'Рисунок: «Мама и я». Она повесила его на холодильник и сказала: «Лучший художник в мире».',m1:'Мамины руки. Тёплые. Пахнут ванилью.',m2:'Я катил её по полу всю дорогу. Мама смеялась.',m3:'«Сам!» — кричал я. Мама улыбалась и ждала.',
  m4:'Красное и синее… Вой, далеко-далеко. Почему я это помню?',m5:'«В твой день рождения будет самый большой торт».',m6:'Радио в машине. Мама сделала погромче…',
  m7:'Мамина ладонь на спине. «Я держу. Не бойся».',m8:'Визг. Свет. Мамина рука — на моей груди.',m9:'Яркие фары. И голос: «Тёма, держись!»',m10:'Ремень. Рюкзак. Холодный металл. И тишина.',m11:'Тапочки с зайцем. Они остались дома, у кровати. Как они сюда попали?',m12:'Уточка из ванной. Мама пела, пока я плескался.',m13:'Мой рюкзак. Мама застёгивала его утром: «Всё взял?»'};
 const RADIO={r1:['…на трассе…','…столкновение двух автомобилей…','…бригады выехали…'],r2:['…ребёнок в сознании…','…держись, малыш…','…мы тебя слышим…']};
@@ -689,7 +693,7 @@ const VOICE=[[0,'…ыно…ек… ты… гд…'],[.2,'Сыночек, ты
 let G=null,subQ=[],subCur=null,subT=0,timers=[],hbDirty=true,lastSave=0;
 const after=(t,f)=>timers.push({t,f});
 function newState(){return{mode:'play',t:0,px:6.5,py:7.5,fx:1,fy:0,dir:0,walk:0,mv:false,inv:[null,null,null,null,null,null],sel:0,matchT:0,hearts:5,darkT:0,hbT:0,brT:0,slide:null,seen:{},
- power:1,flags:{},mem:{},nMem:0,voiceIdx:0,nextVoice:30,nextHorn:60,nextAmb:25,surgeT:0,nextSurge:50,siren:0,hint:0,markers:[],lock:0,spawn:[6.5,7.5],stepT:0,flick:0,ghost:null,mom:null,white:0,playT:0,drops:[]}}
+ mp:null,sneak:0,hide:null,power:1,flags:{},mem:{},nMem:0,voiceIdx:0,nextVoice:30,nextHorn:60,nextAmb:25,surgeT:0,nextSurge:50,siren:0,hint:0,markers:[],lock:0,spawn:[6.5,7.5],stepT:0,flick:0,ghost:null,mom:null,white:0,playT:0,drops:[]}}
 const SUBEL=$('sub');
 function say(who,text,dur,cls){subQ.push({who,text,dur:dur||Math.max(2.4,text.length*.075),cls:cls||'boy'})}
 function subUpdate(dt){if(subCur){subT-=dt;if(subT<=0){subCur=null;SUBEL.className='hud'}}
@@ -743,9 +747,9 @@ function spawnGhost(){const t=objective()[1];const dx=t[0]-G.px,dy=t[1]-G.py,l=M
 function nearestTarget(){let best=null,bd=9;
  for(const e of ents){if(e.got||e.off)continue;if(e.k==='item'&&e.hidden&&!e.rev)continue;if(e.k==='gate'&&e.id==='g2')continue;if(!e.vis)continue;
   const d=Math.hypot(e.cx-G.px,e.cy-G.py);if(d>(e.r||1.45))continue;const dot=((e.cx-G.px)*G.fx+(e.cy-G.py)*G.fy)/(d||1);if(d>.8&&dot<.1)continue;
-  const sc=d-(e.k==='item'?.3:0);if(sc<bd){bd=sc;best=e}}return best}
+  const sc=d-(e.k==='item'?.3:0);if(sc<bd){bd=sc;best=e}}return best||monTarget()}
 function labelOf(e){if(e.k==='item')return 'Взять: '+IT[e.id].n;if(e.k==='gate')return gates[e.id].open?null:'Открыть';return e.label}
-function interact(e){if(!e)return;const f=G.flags;
+function interact(e){if(!e)return;const f=G.flags;if(NEWK[e.k]){monInteract(e);return}
  if(e.k==='item'){if(!addItemInv(e.id,e.n,e.f!=null?{f:e.f}:null)){toast('Рюкзак полон — выбрось что-нибудь (🎒)');return}
   e.got=1;e.off=1;Aud.play('pick');toast(IT[e.id].n+(e.n>1?' ×'+e.n:''));if(e.drop)G.drops=G.drops.filter(d=>d.e!==e);
   if(e.id==='lighter'){f.lighter=1;say('Тёма',e.note,2.6)}if(e.id==='key')f.key=1;if(e.id==='flash'){f.flash=1;say('Тёма','Теперь я хоть что-то увижу далеко.',3)}if(e.id==='card')f.card=1;
@@ -764,7 +768,7 @@ function interact(e){if(!e)return;const f=G.flags;
   const pr=props.find(p=>p.ent===e);solid[e.y*W+e.x]=0;e.x=nx;e.y=ny;e.cx=nx+.5;e.cy=ny+.5;pr.x=nx;pr.y=ny;solid[ny*W+nx]=1;propsDirty=true;Aud.play('push');Aud.play('cart');return}
  if(e.k==='exitdoor'){say('Тёма','Двери не открываются. Света нет, и за стеклом пустая темнота.',3.4);return}}
 function lightRadiusTiles(){return 0}
-function sources(){const r=[],s=G.inv[G.sel];
+function sources(){const r=[],s=G.inv[G.sel];if(typeof inDead==='function'&&inDead())return r;
  if(G.matchT>0)r.push({t:'match',r:44,col:[255,170,70],a:.9,held:1});
  if(s&&s.on&&IT[s.id].tog){const id=s.id;
   if(id==='lighter')r.push({t:id,r:54,col:[255,190,100],a:.95,held:1});
@@ -780,7 +784,8 @@ function litAt(wx,wy,z,heldOnly){if(!G.flags.black)return true;const p=S(wx,wy,z
 function useSlot(i){const s=G.inv[i];if(!s)return;const d=IT[s.id];
  if(s.id==='match'){if(G.matchT>0){toast('Спичка ещё горит');return}takeInv('match');G.matchT=12;Aud.play('match');return}
  if(s.id==='batt'){const fl=G.inv.find(q=>q&&q.id==='flash');if(!fl){toast('Нужен фонарик');return}if(fl.f>=99){toast('Фонарик уже заряжен');return}takeInv('batt');fl.f=Math.min(100,fl.f+60);Aud.play('pick');toast('Фонарик заряжен: '+Math.round(fl.f)+'%');return}
- if(s.id==='key'||s.id==='card'){toast(d.d);return}
+ if(s.id==='key'||s.id==='card'||s.id==='bkey'){toast(d.d);return}
+ if(s.id==='windup'){windupUse();return}
  if(s.id==='nlight'&&Math.hypot(G.px-38.5,G.py-21.5)<2){interact(ents.find(e=>e.k==='outlet'));return}
  if(d.tog){if(s.f!=null&&s.f<=0){toast('Не светит — села батарейка/кончилось топливо');return}s.on=s.on?0:1;Aud.play(s.id==='lighter'?'lighter':'flash');hbDirty=true}}
 function selectSlot(i){if(G.mode!=='play')return;if(G.sel!==i){const o=G.inv[G.sel];if(o)o.on=0;G.sel=i;hbDirty=true;Aud.play('click')}else useSlot(i)}
@@ -789,7 +794,7 @@ function unlockNook(){if(G.flags.nook)return;G.flags.nook=1;
  const pts=[['bed',17,31],['bed',18,31],['tbl',19,31],['rug',17,32],['rug',18,32],['teddy',19,32]];
  for(const [k,x,y] of pts){if(k==='rug')continue;addProp({k:k==='tbl'?'ped':k==='bed'?'box':k,x,y,h:k==='bed'?9:k==='teddy'?16:10,nook:1})}
  toast('Среди касс появился уголок… из моей комнаты')}
-function update(dt){if(!G||G.mode!=='play'||G.helpPause)return;G.t+=dt;G.playT+=dt;
+function update(dt){if(!G||G.mode!=='play'||G.helpPause)return;if(!G.mp)mpReset();G.t+=dt;G.playT+=dt;
  for(let i=timers.length-1;i>=0;i--){timers[i].t-=dt;if(timers[i].t<=0){const f=timers[i].f;timers.splice(i,1);f()}}
  subUpdate(dt);if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').className='hud'}
  if(G.siren>0)G.siren-=dt;if(G.hint>0)G.hint-=dt;if(G.matchT>0){G.matchT-=dt;if(G.matchT<=0)G.matchT=0}
@@ -800,12 +805,12 @@ function update(dt){if(!G||G.mode!=='play'||G.helpPause)return;G.t+=dt;G.playT+=
  const s=G.inv[G.sel];if(s&&s.on&&s.f!=null){s.f-=dt*(s.id==='lighter'?1.1:s.id==='flash'?.6:1);if(s.f<=0){s.f=0;s.on=0;toast('Свет погас');hbDirty=true}}
  // movement
  G.mv=false;if(G.ending&&!G.stop){G.fx=-1;G.fy=0;G.dir=3;G.px-=1.2*dt;G.py+=(29.5-G.py)*Math.min(1,dt*2);G.mv=true;G.walk+=dt*3;G.stepT-=dt;if(G.stepT<=0){G.stepT=.4;Aud.play('step')}if(G.px<1.5)G.stop=1}
- if(!G.lock&&!$('inv').classList.contains('on')){readInput();let ix=inp.x,iy=inp.y;
-  if(ix||iy){const wx=ix*.5+iy,wy=iy-ix*.5,l=Math.hypot(wx,wy),sp=2.5*dt;const dx=wx/l*sp*Math.hypot(ix,iy),dy=wy/l*sp*Math.hypot(ix,iy);
+ if(!G.lock&&!G.hide&&!$('inv').classList.contains('on')){readInput();let ix=inp.x,iy=inp.y;
+  if(ix||iy){const wx=ix*.5+iy,wy=iy-ix*.5,l=Math.hypot(wx,wy),sp=2.5*dt*(G.sneak?.45:1);const dx=wx/l*sp*Math.hypot(ix,iy),dy=wy/l*sp*Math.hypot(ix,iy);
    G.fx=wx/l;G.fy=wy/l;const sx=(G.fx-G.fy),sy=(G.fx+G.fy);G.dir=(sy>=0?0:2)+(sx>=0?0:1);
    const lit=sources().length>0;const tryMove=(nx,ny)=>{if(!canStand(G.px,G.py,nx,ny,lit))return false;G.px=nx;G.py=ny;return true};
    const m1=tryMove(G.px+dx,G.py+dy)||tryMove(G.px+dx,G.py)||tryMove(G.px,G.py+dy);
-   if(m1){G.mv=true;G.walk+=dt*3.2;G.stepT-=dt;if(G.stepT<=0){G.stepT=.36;Aud.play('step')}}
+   if(m1){G.mv=true;G.walk+=dt*3.2;G.stepT-=dt;if(G.stepT<=0){G.stepT=G.sneak?.7:.36;if(!G.sneak)Aud.play('step')}}
    else if(darkAt(G.px+dx*3,G.py+dy*3)&&!lit&&G.t-(G.dmsg||-9)>3){G.dmsg=G.t;say('Тёма','Слишком темно. Нужен свет.',2.2)}}}
  // tutorial
  const F=G.flags;
@@ -829,7 +834,7 @@ function update(dt){if(!G||G.mode!=='play'||G.helpPause)return;G.t+=dt;G.playT+=
  if(Math.floor(hh)!==Math.floor(G.hearts)&&G.hearts<hh)Aud.play('heart');
  G.litNow=lit;G.hbT-=dt;G.brT-=dt;
  const fear=f.black?clamp(Math.max((G.darkT-3)/14,(2-G.hearts)/2),0,1):0;G.fear=fear;
- fireflyUpdate(dt);
+ fireflyUpdate(dt);monUpdate(dt);
  if(fear>.05&&G.hbT<=0){Aud.play('heart');G.hbT=1.05-fear*.6}
  if((G.hearts<=1.6||G.darkT>12)&&G.brT<=0&&!G.lock){Aud.play('breath');G.brT=1.5-fear*.7}
  if(G.hearts<=1.2&&f.black)cam.shake=Math.max(cam.shake,.28+(1.2-G.hearts)*.25);
@@ -870,10 +875,10 @@ function faint(){G.hurtT=4;G.lock++;G.darkT=0;$('fade').style.opacity=1;cam.shak
   if(!G.inv.some(s=>s&&((s.id==='match')||(s.f!=null&&s.f>5&&s.id!=='toyflash')||s.id==='nlight'||s.id==='glow'||s.id==='toyflash'))){addItemInv('match',3);toast('В кармане нашлись спички')}
   hbDirty=true;momVoice();$('fade').style.opacity=0;G.lock--})}
 function saveGame(){if(!G||G.mode!=='play')return;const o={px:G.px,py:G.py,fx:G.fx,fy:G.fy,inv:G.inv,sel:G.sel,hearts:G.hearts,flags:G.flags,mem:G.mem,nMem:G.nMem,matchT:0,power:G.power,markers:G.markers,spawn:G.spawn,
-  got:ents.map(e=>e.got?1:0),rev:ents.map(e=>e.rev?1:0),gates:{g1:gates.g1.open,g2:gates.g2.open,g3:gates.g3.open},carts:ents.filter(e=>e.k==='push').map(e=>[e.x,e.y]),shifts:G.shifts||[],drops:G.drops.map(d=>({id:d.id,n:d.n,f:d.f,x:d.x,y:d.y})),voiceIdx:G.voiceIdx};
+  got:ents.map(e=>e.got?1:0),rev:ents.map(e=>e.rev?1:0),gates:{g1:gates.g1.open,g2:gates.g2.open,g3:gates.g3.open},carts:ents.filter(e=>e.k==='push').map(e=>[e.x,e.y]),shifts:G.shifts||[],drops:G.drops.map(d=>({id:d.id,n:d.n,f:d.f,x:d.x,y:d.y})),voiceIdx:G.voiceIdx,v:2,mp:G.mp};
  Save.put(o)}
 function loadGame(o){G=newState();Object.assign(G,{px:o.px,py:o.py,fx:o.fx,fy:o.fy,inv:o.inv,sel:o.sel,hearts:Math.max(3,o.hearts||3),flags:o.flags,mem:o.mem,nMem:o.nMem,markers:o.markers||[],spawn:o.spawn||[o.px,o.py]});
- G.flags.intro=1;o.got.forEach((v,i)=>{if(ents[i]&&v){ents[i].got=1;ents[i].off=1}});o.rev.forEach((v,i)=>{if(ents[i]&&v)ents[i].rev=1});
+ G.flags.intro=1;o.got.forEach((v,i)=>{if(ents[i]&&v&&(o.v>=2||i<NEW0)){ents[i].got=1;ents[i].off=1}});o.rev.forEach((v,i)=>{if(ents[i]&&v&&(o.v>=2||i<NEW0))ents[i].rev=1});G.mp=Object.assign(mpDefault(),o.mp||{});restoreMon();
  for(const id in o.gates)if(o.gates[id]){gates[id].open=1;solid[gates[id].y*W+gates[id].x]=0}
  const cs=ents.filter(e=>e.k==='push');o.carts.forEach((c,i)=>{const e=cs[i],pr=props.find(p=>p.ent===e);solid[e.y*W+e.x]=0;e.x=c[0];e.y=c[1];e.cx=c[0]+.5;e.cy=c[1]+.5;pr.x=c[0];pr.y=c[1];solid[c[1]*W+c[0]]=1});
  for(const s of o.shifts||[])shiftBlock(s[0],s[1]);if(G.flags.nook){G.flags.nook=0;unlockNook()}if(G.flags.kid1)appearKid(1);if(G.flags.kid2)appearKid(2);
@@ -897,20 +902,22 @@ function collectLights(){const L=[],ps=S(G.px,G.py,0);let lit=false;const f=G.fl
  for(const q of sources()){const fl=q.t==='match'?.85+.15*Math.sin(G.t*40):1;
   if(q.cone){L.push({x:o[0],y:o[1],cone:1,ang,len:q.len,a:q.a,col:q.col,held:1});L.push({x:o[0],y:o[1],r:q.r,a:.7,col:q.col,held:1})}
   else L.push({x:o[0],y:o[1],r:q.r*fl,a:q.a,col:q.col,held:1});lit=true}
- fireflyLight(L);G.litCache=lit;return L}
+ bulbLights(L);fireflyLight(L);G.litCache=lit;return L}
 function floorPools(){if(G.power<=0)return;g.save();g.globalCompositeOperation='lighter';for(const l of lamps){const s=S(l.x,l.y,0);if(s[0]<-60||s[0]>VW+60||s[1]<-40||s[1]>VH+40)continue;const rx=l.r*.8,gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,'rgba(255,225,160,'+(.13*(G.flags.black?.5:1))+')');gr.addColorStop(1,'rgba(255,225,160,0)');g.save();g.translate(s[0],s[1]);g.scale(1,.5);g.fillStyle=gr;g.fillRect(-rx,-rx,rx*2,rx*2);g.restore()}g.restore()}
 function drawBubbleText(t,x,y,col,bg){g.font='bold 6px sans-serif';g.textAlign='center';const w=g.measureText(t).width+6;R(g,x-w/2,y-6,w,9,bg);g.fillStyle=col;g.fillText(t,x,y+1)}
 function drawGame(){const f=G.flags;g.save();if(cam.shake>0)g.translate((Math.random()-.5)*4*cam.shake,(Math.random()-.5)*4*cam.shake);
  drawFloor();if(propsDirty)sortProps();
  const ps=S(G.px,G.py,0),pk=G.px+G.py,dyn=[];
  for(const e of ents)if(e.k==='item'&&!e.got&&(!e.hidden||e.rev)&&e.vis&&onScreen(e.x,e.y))dyn.push({key:e.x+e.y+.7,t:'i',e});
+ for(const m of MON)if(m.t!=='shadow'&&(m.t==='kid'||anyLight(m.x,m.y)||m.st==='dead')&&onScreen(m.x|0,m.y|0))dyn.push({key:m.x+m.y,t:'M',m});for(const q of dolls)dyn.push({key:q.x+q.y,t:'D',q});for(const e of ents)if(NEWK[e.k]&&e.k!=='hide'&&!e.off&&e.vis&&onScreen(e.x,e.y))dyn.push({key:e.x+e.y+.6,t:'E',e});
  dyn.push({key:pk,t:'p'});if(G.mom&&G.mom.a>0)dyn.push({key:G.mom.x+G.mom.y,t:'m'});if(G.ghost)dyn.push({key:G.ghost.x+G.ghost.y,t:'g'});
  dyn.sort((a,b)=>a.key-b.key);
  const dd=d=>{if(d.t==='i'){const e=d.e,s=S(e.cx,e.cy,0),b=Math.sin(G.t*3+e.x)*1.2;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(s[0],s[1],5,2.5,0,0,6.3);g.fill();g.drawImage(icon(e.id),s[0]-6,s[1]-13-b,12,12)}
   else if(d.t==='p'){let nl=null,nd=1e9;for(const l of Ls){if(l.cone||l.r<30)continue;const q=Math.hypot(l.x-ps[0],l.y-ps[1]);if(q<nd&&q<l.r*1.2){nd=q;nl=l}}
    const sx=nl?(ps[0]-nl.x)/(nd||1)*8:-G.fx*3,sy=nl?(ps[1]-nl.y)/(nd||1)*3:-G.fy*1.5;
    g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(ps[0],ps[1],6,3,0,0,6.3);g.fill();g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(ps[0]+sx,ps[1]+sy,10,3,0,0,6.3);g.fill();
-   drawBoy(g,ps[0],ps[1],G.dir,G.walk,G.mv);}
+   if(!G.hide)drawBoy(g,ps[0],ps[1],G.dir,G.walk,G.mv);}
+  else if(d.t==='M')drawMon(d.m);else if(d.t==='D')drawDoll(d.q);else if(d.t==='E')drawNewEnt(d.e);
   else if(d.t==='m'){const m=G.mom,s=S(m.x,m.y,0);g.globalAlpha=m.a;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(s[0],s[1],6,3,0,0,6.3);g.fill();drawMom(g,s[0],s[1],m.dir,m.fr,m.walk);g.globalAlpha=1}
   else if(d.t==='g'){const m=G.ghost,s=S(m.x,m.y,0);if(Math.random()<.85){g.globalAlpha=Math.min(.55,m.t);drawMom(g,s[0],s[1],0,0,0);g.globalAlpha=1}}};
  let di=0;for(const p of props){const pkey=p.x+p.y+1;while(di<dyn.length&&dyn[di].key<pkey)dd(dyn[di++]);if(!onScreen(p.x,p.y))continue;
@@ -928,13 +935,13 @@ function drawGame(){const f=G.flags;g.save();if(cam.shake>0)g.translate((Math.ra
  const tint='rgba('+(lerp(255,50,pr)|0)+','+(lerp(170,90,pr)|0)+','+(lerp(90,175,pr)|0)+','+lerp(.07,.17,pr)+')';
  applyLighting(Ls,dark,tint,.3+(G.litNow?0:.25));
  floorPools();
- fireflyDraw();
+ fireflyDraw();monTop();
  // post
  if(G.siren>0||(f.black&&gates.g1.open&&G.surgeT>0&&pr>.4))drawSiren(clamp(G.siren>0?G.siren:.6,0,1),G.t);
  if(G.fear>0){const fr=G.fear;g.globalAlpha=Math.min(.85,fr*.9);g.drawImage(VG,-6*fr,-6*fr,VW+12*fr,VH+12*fr);g.globalAlpha=1;
   if(G.hearts<=2){g.fillStyle='rgba(90,0,16,'+(.1+.1*Math.sin(G.t*(5+fr*5)))*fr+')';g.fillRect(0,0,VW,VH)}}
  if(!G.litNow&&f.black&&G.dk>.9){const ps2=S(G.px,G.py,0);g.globalAlpha=.16;drawBoy(g,ps2[0],ps2[1],G.dir,G.walk,G.mv);g.globalAlpha=1}
- if(G.white>0){g.fillStyle='rgba(255,252,240,'+G.white+')';g.fillRect(0,0,VW,VH)}
+ monHud();if(G.white>0){g.fillStyle='rgba(255,252,240,'+G.white+')';g.fillRect(0,0,VW,VH)}
  g.restore()}
 /* ---- HUD ---- */
 
@@ -978,7 +985,7 @@ function renderInv(){const row=$('invrow');row.innerHTML='';for(let i=0;i<6;i++)
 $('invuse').onclick=()=>{if(!G.inv[invSel])return;if(G.sel!==invSel)selectSlot(invSel);else useSlot(invSel);renderInv();$('inv').classList.remove('on')};
 $('invdrop').onclick=()=>{dropSlot(invSel);renderInv()};$('invclose').onclick=()=>$('inv').classList.remove('on');
 Hook.tap=()=>{const was=!Aud.started;Aud.init();if(MODE==='title')Aud.set({hum:.4,vent:.4,ten:.14,music:.6,mood:.5});if(MODE==='intro'&&SC&&SC.t>1.5&&SC.t<14.5)SC.t=14.5};
-Hook.interact=()=>{if(MODE!=='play'||G.lock||G.ending)return;interact(nearestTarget())};
+Hook.interact=()=>{if(MODE!=='play'||G.lock||G.ending)return;if(G.hide){leaveHide();return}interact(nearestTarget())};
 Hook.light=()=>{if(MODE!=='play'||G.lock)return;useSlot(G.sel)};
 Hook.inv=()=>{if(MODE==='play')openInv()};
 Hook.slot=i=>{if(MODE==='play'&&!G.lock)selectSlot(i)};
@@ -1008,7 +1015,7 @@ $('oVoice').onclick=()=>{Aud.init();if(Speak.has)Speak.toggle();refreshOpts()};$
 refreshOpts();setInterval(()=>{if(MODE==='title')refreshOpts()},1500);initTitle();
 setHudVisible(false);requestAnimationFrame(frame);
 
-function renderMem(){const el=$('invd');let h='<b>Воспоминания: '+G.nMem+' / 13</b><br>';let n=0;for(const k in MEM)if(G.mem[k]){h+='• '+MEM[k]+'<br>'}else n++;if(n)h+='<span style="opacity:.5">…и ещё '+n+' пока скрыты во тьме</span>';el.innerHTML=h}
+function renderMem(){const el=$('invd');let h='<b>Воспоминания: '+G.nMem+' / 17</b><br>';let n=0;for(const k in MEM)if(G.mem[k]){h+='• '+MEM[k]+'<br>'}else n++;if(n)h+='<span style="opacity:.5">…и ещё '+n+' пока скрыты во тьме</span>';el.innerHTML=h}
 $('invmem').onclick=renderMem;
 /* ---------- СВЕТЛЯЧОК: появляется в темноте при малом здоровье и ведёт к ближайшему источнику света ---------- */
 const FF={a:0,x:0,y:0,on:false,tgt:null,tr:[],hint:0};
@@ -1042,13 +1049,268 @@ function fireflyDraw(){if(FF.a<=0)return;const bz=12+Math.sin(G.t*4)*2,fl=.75+.2
  g.fillStyle='rgba(255,255,220,'+FF.a+')';g.fillRect(s[0]-1,s[1]-1,2,2);
  const w=Math.sin(G.t*40)>0?1:0;g.fillStyle='rgba(210,255,230,'+(.6*FF.a)+')';g.fillRect(s[0]-2,s[1]-2-w,1,1);g.fillRect(s[0]+1,s[1]-2-w,1,1);
  g.restore()}
+/* ================= МОНСТРЫ, ИСПЫТАНИЯ, СВЕТ 2.0 ================= */
+const MON=[];const ZG={x0:27,y0:13,x1:40,y1:22},ZH={x0:27,y0:24,x1:40,y1:34},ZE={x0:1,y0:13,x1:13,y1:22},ZF={x0:14,y0:13,x1:26,y1:22};
+const inZ=(z,x,y)=>x>=z.x0&&x<=z.x1+1&&y>=z.y0&&y<=z.y1+1;
+function mpDefault(){return{bear:0,kids:0,clown:0,robot:0,panel:0,drw:[0,0,0,0],board:0,tq:0,tqDone:0,cart:0,hides:0,bkey:0,quiet:0,seq:0}}
+const NEW0=ents.length;
+/* ---- новые статические объекты (создаются всегда в одном порядке) ---- */
+const itW=[[8,10],[20,20],[34,19],[34,28]].map(p=>item('windup',p[0],p[1],{n:1}));
+const itK=item('bkey',53,14,{n:1,hidden:false});
+// тележечный лабиринт в Складе 2: две тележки перегораживают восточный коридор
+const cartP=[[49,24],[49,25]].map(([x,y])=>{const e=addEnt({k:'push',x,y,label:'Толкнуть тележку'});addProp({k:'cart',x,y,h:13,ent:e});return e});
+const itFl=item('batt',51,25,{n:1,note:'Батарейки в углу за тележками.'});
+// кусочки рисунка
+const piece=[[12,4],[26,5],[13,17],[40,31]].map((p,i)=>addEnt({k:'piece',i,x:p[0],y:p[1],label:'Поднять обрывок рисунка'}));
+const board=addEnt({k:'board',x:6,y:11,label:'Доска с рисунками'});
+// прятки: коробки
+const hideBox=[[33,20],[39,18],[30,21],[45,28]].map(p=>{addProp({k:'box',x:p[0],y:p[1],h:15});return addEnt({k:'hide',x:p[0],y:p[1],label:'Спрятаться',r:1.7})});
+// цветные кнопки клоуна + записка
+const cbtn=[['red',19,14,'Красная кнопка'],['blue',16,14,'Синяя кнопка'],['yellow',22,14,'Жёлтая кнопка']].map(([c,x,y,l])=>addEnt({k:'cbtn',c,x,y,label:l,r:1.5}));
+const cnote=insp(23,21,['Бумажка, приклеенная к ящику с игрушками:','«Красная. Жёлтая. Синяя. Шарик любит порядок».'],{label:'Читать'});
+// щиток робота и электрика
+const panel=addEnt({k:'panel',x:40,y:28,label:'Электрощиток',r:1.7});
+// список потерянных игрушек (старт испытания)
+const tqBoard=addEnt({k:'tqstart',x:32,y:16,label:'Список потерянных игрушек',r:1.6});
+const tqItems=[[29,16,'мишка'],[38,20,'мячик'],[33,21,'лошадка']].map(([x,y,n])=>addEnt({k:'tqitem',x,y,n,label:'Взять: '+n,off:true,r:1.4}));
+// лампочки-ловушки
+const bulbs=[[36,20],[24,21],[39,30],[47,17],[44,24]].map(p=>addEnt({k:'bulb',x:p[0],y:p[1],label:'Включить лампочку',r:1.6,t:0}));
+// иллюзии: куклы и манекены
+const dolls=[[29,17,'doll'],[36,19,'doll'],[8,13,'mann'],[11,20,'mann'],[2,17,'mann'],[22,19,'mann']].map(([x,y,t])=>({x:x+.5,y:y+.5,hx:x+.5,hy:y+.5,t,mv:0}));
+const NEWN=ents.length-NEW0;
+for(const e of itW)e.glowHint=1;
+const deadR={x0:43,y0:24,x1:46,y1:25};
+let MS={noise:0,sneak:0,decoy:null,bulbT:[],hurtCD:0,shNext:50,hideT:0,tqT:0,tqGot:0,watch:0,inv:0};
+function mpReset(){G.mp=Object.assign(mpDefault(),G.mp||{});}
+/* ---- утилиты ---- */
+function hurt(a,why){if(MS.hurtCD>0||G.lock||G.hide)return false;MS.hurtCD=1.3;G.hearts=Math.max(0,G.hearts-a);G.hurtT=1.2;cam.shake=.9;Aud.play('boom');if(why)say('Тёма',why,2);if(G.hearts<=0&&!G.lock)faint();return true}
+function bfsNext(sx,sy,tx,ty){sx|=0;sy|=0;tx|=0;ty|=0;if(sx===tx&&sy===ty)return null;const prev=new Int16Array(W*H).fill(-1),q=[sy*W+sx];prev[sy*W+sx]=sy*W+sx;let h=0,found=false;
+ while(h<q.length&&q.length<900){const c=q[h++],cx=c%W,cy=(c/W)|0;if(cx===tx&&cy===ty){found=true;break}
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(!inb(nx,ny)||solid[ny*W+nx])continue;const n=ny*W+nx;if(prev[n]>=0)continue;prev[n]=c;q.push(n)}}
+ if(!found)return null;let c=ty*W+tx;while(prev[c]!==sy*W+sx)c=prev[c];return[(c%W)+.5,((c/W)|0)+.5]}
+function stepTo(m,tx,ty,sp,dt){const dx=tx-m.x,dy=ty-m.y,d=Math.hypot(dx,dy);if(d<.05)return true;const s=Math.min(d,sp*dt),nx=m.x+dx/d*s,ny=m.y+dy/d*s;
+ if(!isSolid(nx|0,m.y|0))m.x=nx;if(!isSolid(m.x|0,ny|0))m.y=ny;m.fx=dx/d;m.fy=dy/d;return false}
+function coneHit(x,y){const p=S(x,y,10);for(const L of Ls){if(!L.held||!L.cone)continue;const dx=p[0]-L.x,dy=p[1]-L.y,d=Math.hypot(dx,dy);let da=Math.atan2(dy,dx)-L.ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(d<L.len*.9&&Math.abs(da)<.32+.5/(d/16+1))return true}return false}
+function anyLight(x,y){return litAt(x,y,10,true)}
+function facing(m){const dx=m.x-G.px,dy=m.y-G.py,l=Math.hypot(dx,dy)||1;return(dx*G.fx+dy*G.fy)/l}
+function noiseAt(x,y,ttl){MS.decoy={x,y,t:ttl}}
+function mkMon(t,x,y,o){const m=Object.assign({t,x,y,fx:0,fy:1,a:0,st:'idle',tm:0,stun:0,show:false,bob:Math.random()*6,ent:null},o||{});MON.push(m);return m}
+function killMon(t){for(let i=MON.length-1;i>=0;i--)if(MON[i].t===t)MON.splice(i,1)}
+function monOf(t){return MON.find(m=>m.t===t)}
+/* ---- ТЕНЬ МАМЫ ---- */
+const FAKE=['Тёма… иди сюда. Не оглядывайся.','Я тебя не искала. Ты сам ушёл.','Не доставай свет, милый. Тут так хорошо в темноте.','Мне нужно, чтобы ты остался здесь. Навсегда.','Ты ведь уже не маленький, правда? Оставайся…','Тёма, я здесь. Иди на голос. Только на голос.'];
+function shadowSpawn(){if(monOf('shadow'))return;const o=objective()[1];let ang=Math.atan2(G.fy,G.fx);if(Math.random()<.5&&o)ang=Math.atan2(o[1]-G.py,o[0]-G.px);
+ for(let d=9;d>=5;d-=1){const x=G.px+Math.cos(ang)*d,y=G.py+Math.sin(ang)*d;if(!isSolid(x|0,y|0)&&!darkTile(x|0,y|0)){const m=mkMon('shadow',x,y,{st:'stand',tm:0,say:0});Aud.play('whisper');return}}}
+function shadowUpdate(m,dt){const d=Math.hypot(m.x-G.px,m.y-G.py);m.tm+=dt;
+ if(m.st==='stand'){m.a=Math.min(.75,m.a+dt*.5);const lit=coneHit(m.x,m.y);
+  if(lit||d<2.6){m.st='fade';Aud.play('whisper');if(lit)toast('Свет рассеял её…');return}
+  if(m.tm>2.5&&!m.say){m.say=1;const l=FAKE[(Math.random()*FAKE.length)|0];say('Ложный голос',l,3.6,'fake');Aud.tone(180,.9,'sawtooth',.05,-60)}
+  if(m.tm>9||(d>14)){m.st='fade'}
+  if(m.tm>5&&d<6){m.st='drift'}}
+ else if(m.st==='drift'){m.a=Math.min(.85,m.a+dt*.4);stepTo(m,G.px,G.py,1.1,dt);if(coneHit(m.x,m.y)||d<1.1){if(d<1.1)hurt(.5,'Холодно… это была не мама!');m.st='fade'}}
+ else if(m.st==='fade'){m.a-=dt*.9;if(m.a<=0){killMon('shadow');MS.shNext=45+Math.random()*35}}}
+/* ---- ПЛЮШЕВЫЙ МЕДВЕДЬ ---- */
+function bearSpawn(){if(monOf('bear')||G.mp.bear===2)return;G.mp.bear=1;const m=mkMon('bear',38.5,14.5,{st:'patrol',sp:1.0,watch:0,lost:0,last:null,sx:38.5,sy:14.5,home:[38.5,14.5]});Aud.play('boom');say('Тёма','Там… что-то огромное. Оно двигается.',2.8)}
+function bearUpdate(m,dt){const d=Math.hypot(m.x-G.px,m.y-G.py);m.bob+=dt*3;
+ if(m.st==='dead'){return}
+ if(m.stun>0){m.stun-=dt;return}
+ const lit=anyLight(m.x,m.y),cone=coneHit(m.x,m.y);
+ if(cone&&(m.cd||0)<=0){m.stun=2.2;m.cd=7;Aud.play('boom');toast('Медведь замер от яркого света');return}
+ if(m.cd>0)m.cd-=dt;
+ if(lit&&d<8&&!G.hide){m.watch+=dt}else m.watch=Math.max(0,m.watch-dt*2);
+ const fast=m.watch>3;
+ const sees=!G.hide&&d<9&&!darkBlock(m);const decoy=MS.decoy;
+ if(sees){m.st='chase';m.last=[G.px,G.py];m.lost=0}
+ else if(decoy&&Math.hypot(decoy.x-m.x,decoy.y-m.y)<14){m.st='lure'}
+ else if(m.st==='chase'){m.st='search';m.lost=0}
+ if(m.st==='chase'){const sp=m.sp*(fast?1.9:1)*(G.sneak?1:1);m.tm-=dt;if(m.tm<=0||!m.nx){m.tm=.35;const n=bfsNext(m.x,m.y,G.px,G.py);if(n){m.nx=n[0];m.ny=n[1]}}if(m.nx)stepTo(m,m.nx,m.ny,sp,dt);
+  if(d<.9)hurt(1,'Он схватил меня за рюкзак!'),m.stun=2.5,m.st='search'}
+ else if(m.st==='lure'){if(!decoy){m.st='search';return}m.tm-=dt;if(m.tm<=0||!m.nx){m.tm=.4;const n=bfsNext(m.x,m.y,decoy.x,decoy.y);if(n){m.nx=n[0];m.ny=n[1]}}if(m.nx)stepTo(m,m.nx,m.ny,1.3,dt);}
+ else if(m.st==='search'){m.lost+=dt;const tgt=G.hide?{x:G.hide.x+.5,y:G.hide.y+.5}:(m.last?{x:m.last[0],y:m.last[1]}:{x:m.x,y:m.y});
+  m.tm-=dt;if(m.tm<=0){m.tm=.4;const n=bfsNext(m.x,m.y,tgt.x,tgt.y);if(n){m.nx=n[0];m.ny=n[1]}}if(m.nx&&Math.hypot(tgt.x-m.x,tgt.y-m.y)>1.2)stepTo(m,m.nx,m.ny,.8,dt);
+  if(G.hide&&Math.hypot(G.hide.x+.5-m.x,G.hide.y+.5-m.y)<2){MS.hideT+=dt;if(MS.hideT>4.2){leaveHide();hurt(1,'Нашёл…');m.stun=3;m.st='patrol';m.last=null}}else if(G.hide)MS.hideT=Math.max(0,MS.hideT-dt);
+  if(m.lost>12){m.st='patrol';m.last=null;if(G.hide){G.mp.hides++;toast('Медведь ушёл. Можно выходить')}}}
+ else{ // patrol
+  m.tm-=dt;if(m.tm<=0){m.tm=4+Math.random()*3;const gx=m.home[0]+(Math.random()-.5)*10,gy=m.home[1]+(Math.random()-.5)*4;const n=bfsNext(m.x,m.y,gx,gy);m.pt=n?[gx,gy]:null}
+  if(m.pt){const n=bfsNext(m.x,m.y,m.pt[0],m.pt[1]);if(n)stepTo(m,n[0],n[1],.6,dt)}}
+ if(Math.random()<dt*.5)Aud.play('step');
+}
+function darkBlock(m){return false}
+/* ---- ПОТЕРЯННЫЕ ДЕТИ ---- */
+function kidsSpawn(){if(MON.some(m=>m.t==='kid')||G.mp.kids)return;const piv=[[3.5,15.5],[10.5,15.5],[7,20.5]];const real=(Math.random()*3)|0;
+ for(let i=0;i<3;i++)mkMon('kid',piv[i][0],piv[i][1],{pv:piv[i],real:i===real,a:0,trail:[],st:'mirror',cdSnd:2+i,grace:3});say('Тёма','Кто-то бегает рядом… Я не один?',2.6)}
+function kidUpdate(m,dt){const d=Math.hypot(m.x-G.px,m.y-G.py);m.a=Math.min(.55,m.a+dt*.4);m.grace-=dt;
+ let tx=m.pv[0]*2-G.px,ty=m.pv[1]*2-G.py;tx=clamp(tx,1.5,12.5);ty=clamp(ty,13.5,21.5);if(isSolid(tx|0,ty|0)){tx=m.x;ty=m.y}
+ const was=[m.x,m.y];stepTo(m,tx,ty,2.3,dt);if(m.real){const l=m.trail[m.trail.length-1];if(!l||Math.hypot(l[0]-m.x,l[1]-m.y)>.8){m.trail.push([m.x,m.y]);if(m.trail.length>10)m.trail.shift()}}
+ m.cdSnd-=dt;if(m.cdSnd<=0&&d<8){m.cdSnd=3.5+Math.random()*2;if(m.real){Aud.play('whisper');Aud.tone(900,.3,'sine',.03)}else Aud.play('step')}
+ if(!m.real&&(coneHit(m.x,m.y)&&d<6)){m.dis=1}
+ if(m.dis){m.a-=dt*1.4;if(m.a<=0){const i=MON.indexOf(m);if(i>=0)MON.splice(i,1)}return}
+ if(d<1.0&&m.grace<=0){if(m.real){G.mp.kids=1;G.hearts=Math.min(5,G.hearts+.5);for(let i=MON.length-1;i>=0;i--)if(MON[i].t==='kid')MON.splice(i,1);toast('Настоящий ребёнок найден');say('Девочка','Я тоже потерялась. Они ходят за тобой. Не смотри на них… Иди туда, где поёт музыкальная шкатулка.',5.5,'mom');say('Тёма','Спасибо.',1.6);if(!G.mem.m15)memory('m15');return}
+  else{hurt(.5,'Это тень! Она холодная…');m.dis=1}}}
+/* ---- КЛОУН ---- */
+function clownSpawn(){if(monOf('clown')||G.mp.clown)return;mkMon('clown',24.5,20.5,{st:'wait',sp:2.4,a:1,fz:0});Aud.tone(520,.4,'triangle',.05)}
+function clownUpdate(m,dt){const d=Math.hypot(m.x-G.px,m.y-G.py);m.bob+=dt*2;
+ if(m.stun>0){m.stun-=dt;return}
+ const seen=anyLight(m.x,m.y)&&facing(m)>.15&&d<10;
+ if(coneHit(m.x,m.y)&&d<7){m.stun=3;m.fz=1;toast('Вспышка! Клоун замер');Aud.tone(660,.6,'square',.05,-300);return}
+ m.fz=seen?1:0;if(m.fz){return}
+ if(d>16)return;
+ m.tm-=dt;if(m.tm<=0||!m.nx){m.tm=.3;const n=bfsNext(m.x,m.y,G.px,G.py);if(n){m.nx=n[0];m.ny=n[1]}}
+ if(m.nx)stepTo(m,m.nx,m.ny,m.sp*(d<4?1.3:1),dt);
+ if(Math.random()<dt*.8)Aud.tone(1000+Math.random()*400,.08,'square',.025);
+ if(d<.9){hurt(1,'Шарик лопнул у самого уха!');m.x=clamp(m.x+(m.x-G.px)*8,15,25);m.y=clamp(m.y+(m.y-G.py)*8,14,21);if(isSolid(m.x|0,m.y|0)){m.x=24.5;m.y=20.5}m.stun=5}}
+let cseq=[];
+function clownPress(e){if(G.mp.clown){toast('Клоун уже отключён');return}const want=['red','yellow','blue'];cseq.push(e.c);Aud.play('click');Aud.tone({red:392,yellow:523,blue:659}[e.c],.35,'triangle',.07);
+ for(let i=0;i<cseq.length;i++)if(cseq[i]!==want[i]){cseq=[];G.flick=1.2;Aud.play('buzz');say('Тёма','Не то! Клоун слышал!',2);const m=monOf('clown');if(m){m.stun=0;m.sp=3.2;setTimeout(()=>m.sp=2.4,7000)}return}
+ if(cseq.length===3){cseq=[];G.mp.clown=1;killMon('clown');toast('Игрушка отключена. Музыка стихла.');say('Тёма','Шарик сдулся. Больше он не двигается.',3);Aud.tone(330,1.4,'triangle',.07,-120);flash3('Испытание: «Загадка клоуна»')}}
+function flash3(t){toast(t+' пройдено')}
+/* ---- РОБОТ ---- */
+const PATROL=[[29.5,27.5],[38.5,27.5],[38.5,31.5],[34.5,31.5],[31.5,33.5],[29.5,31.5]];
+function robotSpawn(){if(monOf('robot')||G.mp.panel)return;mkMon('robot',29.5,27.5,{st:'patrol',wp:1,sp:.9,a:1,alert:0,led:0})}
+function robotUpdate(m,dt){const d=Math.hypot(m.x-G.px,m.y-G.py);m.bob+=dt*4;
+ if(m.stun>0){m.stun-=dt;return}
+ if(coneHit(m.x,m.y)&&d<7&&(m.cd||0)<=0){m.stun=2.2;m.cd=8;Aud.tone(120,.6,'sawtooth',.06,-70);toast('Робот ослеплён');return}if(m.cd>0)m.cd-=dt;
+ const loud=MS.noise*9,dec=MS.decoy;
+ if(dec&&Math.hypot(dec.x-m.x,dec.y-m.y)<12){m.st='invest';m.tx=dec.x;m.ty=dec.y;m.alert=6}
+ else if(d<loud&&inZ(ZH,G.px,G.py)){m.st='invest';m.tx=G.px;m.ty=G.py;m.alert=5}
+ if(m.st==='invest'){m.alert-=dt;m.tm-=dt;if(m.tm<=0){m.tm=.35;const n=bfsNext(m.x,m.y,m.tx,m.ty);if(n){m.nx=n[0];m.ny=n[1]}}if(m.nx)stepTo(m,m.nx,m.ny,1.9,dt);if(m.alert<=0)m.st='patrol';
+  if(d<.95)hurt(1,'Робот зацепил меня манипулятором!'),m.stun=3,m.st='patrol'}
+ else{const w=PATROL[m.wp];if(stepTo(m,w[0],w[1],.9,dt)||m.stuck>3){m.wp=(m.wp+1)%PATROL.length;m.stuck=0}else m.stuck=(m.stuck||0)+(isSolid((m.x+(m.fx||0)*.5)|0,(m.y+(m.fy||0)*.5)|0)?dt:0);
+  if(d<.95&&!G.hide)hurt(1,'Робот!'),m.stun=3}
+ m.led=(m.led+dt*(m.st==='invest'?8:2))%6.28;
+ if(Math.random()<dt*.6)Aud.tone(90+Math.random()*30,.3,'sawtooth',.03)}
+/* ---- иллюзии: куклы и манекены ---- */
+function dollUpdate(dt){for(const q of dolls){const lit=litAt(q.x,q.y,12,false),d=Math.hypot(q.x-G.px,q.y-G.py);q.seen=lit&&facing(q)>.1;
+  if(!q.seen&&d<12&&d>2.5&&G.flags.black){q.mv+=dt;if(q.mv>(q.t==='mann'?6:9)){q.mv=0;const dx=Math.sign(G.px-q.x),dy=Math.sign(G.py-q.y);const nx=q.x+(Math.random()<.5?dx:0),ny=q.y+(Math.random()<.5?dy:0);
+    if(!isSolid(nx|0,ny|0)&&Math.abs(nx-q.hx)<=3&&Math.abs(ny-q.hy)<=3&&Math.hypot(nx-G.px,ny-G.py)>2.5){q.x=nx;q.y=ny;if(d<8)Aud.play('step')}}}}}
+/* ---- прятки ---- */
+function enterHide(e){G.hide={x:e.x,y:e.y};G.px=e.x+.5;G.py=e.y+.5;MS.hideT=0;Aud.play('open');toast('Ты спрятался. Нажми ✋, чтобы выйти');say('Тёма','Тихо… не дышать.',2)}
+function leaveHide(){if(!G.hide)return;const h=G.hide;for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1]]){if(!isSolid(h.x+dx,h.y+dy)){G.px=h.x+dx+.5;G.py=h.y+dy+.5;break}}G.hide=null;MS.hideT=0}
+/* ---- оверлей мини-игр (на DOM, но запускаются из мира) ---- */
+function miniBox(title,build){let m=$('mini');if(!m){m=document.createElement('div');m.id='mini';m.style.cssText='position:fixed;inset:0;z-index:55;background:rgba(5,4,10,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#e6dcc8;font-family:inherit;padding:16px;text-align:center';document.body.appendChild(m)}
+ m.innerHTML='<div style="letter-spacing:.25em;color:#ffe2a8;font-size:15px">'+title+'</div><div id="minib" style="display:flex;flex-direction:column;align-items:center;gap:10px"></div><button id="minix" style="background:#22202e;color:#f3e6cf;border:1px solid #6f6c88;padding:9px 22px;border-radius:4px;font-size:14px;font-family:inherit">Закрыть</button>';
+ m.style.display='flex';G.helpPause=1;$('minix').onclick=miniClose;build($('minib'))}
+function miniClose(){const m=$('mini');if(m)m.style.display='none';G.helpPause=0}
+function wiresOpen(){const cols=['#e74c3c','#3498db','#f1c40f','#2ecc71'],right=cols.slice().sort(()=>Math.random()-.5);let sel=-1,done=0;
+ miniBox('ЭЛЕКТРОЩИТОК',b=>{b.innerHTML='<div style="font-size:12px;opacity:.7;max-width:280px">Соедини провода одного цвета: нажми слева, затем справа. Ошибка — вспышка света, и робот услышит.</div><div style="display:flex;gap:70px"><div id="wl" style="display:flex;flex-direction:column;gap:12px"></div><div id="wr" style="display:flex;flex-direction:column;gap:12px"></div></div>';
+  const L=$('wl'),R2=$('wr'),lb=[],rb=[];
+  cols.forEach((c,i)=>{const x=document.createElement('button');x.style.cssText='width:56px;height:34px;border:2px solid #222;border-radius:4px;background:'+c;x.onclick=()=>{if(x.dataset.d)return;sel=i;lb.forEach(q=>q.style.outline='');x.style.outline='3px solid #fff'};L.appendChild(x);lb.push(x)});
+  right.forEach((c,j)=>{const x=document.createElement('button');x.style.cssText='width:56px;height:34px;border:2px solid #222;border-radius:4px;background:'+c;x.onclick=()=>{if(x.dataset.d||sel<0)return;if(cols[sel]===c){x.dataset.d=1;lb[sel].dataset.d=1;x.textContent=lb[sel].textContent='✓';lb[sel].style.outline='';sel=-1;Aud.tone(660,.15,'triangle',.08);if(++done===4){setTimeout(()=>{miniClose();panelDone()},400)}}
+    else{Aud.play('buzz');G.flick=1.4;noiseAt(panel.cx,panel.cy,9);lb.forEach(q=>q.style.outline='');sel=-1;const m2=monOf('robot');if(m2){m2.st='invest';m2.tx=panel.cx;m2.ty=panel.cy;m2.alert=8}}};R2.appendChild(x);rb.push(x)})})}
+function panelDone(){G.mp.panel=1;G.mp.quiet=1;killMon('robot');G.hearts=Math.min(5,G.hearts+.5);hbDirty=true;Aud.play('door');toast('Ток отключён. Робот встал');say('Тёма','Щёлк. Всё стихло. Теперь здесь безопасно.',3)}
+/* ---- собрать рисунок ---- */
+function drawPicture(cv){const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.fillStyle='#f4e7c8';c.fillRect(0,0,200,200);c.fillStyle='#8fc5ec';c.fillRect(0,0,200,110);c.fillStyle='#7fbf5a';c.fillRect(0,110,200,90);
+ c.fillStyle='#ffd23f';c.beginPath();c.arc(160,36,20,0,6.3);c.fill();c.strokeStyle='#ffd23f';c.lineWidth=3;for(let i=0;i<8;i++){const a=i*.785;c.beginPath();c.moveTo(160+Math.cos(a)*26,36+Math.sin(a)*26);c.lineTo(160+Math.cos(a)*36,36+Math.sin(a)*36);c.stroke()}
+ c.fillStyle='#c0392b';c.fillRect(24,62,56,48);c.fillStyle='#7a4a2a';c.beginPath();c.moveTo(18,62);c.lineTo(52,28);c.lineTo(86,62);c.fill();c.fillStyle='#ffe28a';c.fillRect(36,76,14,14);c.fillRect(56,86,14,24);
+ c.strokeStyle='#222';c.lineWidth=4;c.fillStyle='#222';
+ c.beginPath();c.arc(78,132,10,0,6.3);c.stroke();c.beginPath();c.moveTo(78,142);c.lineTo(78,170);c.moveTo(78,150);c.lineTo(110,150);c.moveTo(78,170);c.lineTo(68,190);c.moveTo(78,170);c.lineTo(90,190);c.stroke();
+ c.beginPath();c.arc(124,150,8,0,6.3);c.stroke();c.beginPath();c.moveTo(124,158);c.lineTo(124,178);c.moveTo(110,150);c.lineTo(124,166);c.moveTo(124,178);c.lineTo(118,192);c.moveTo(124,178);c.lineTo(132,192);c.stroke();
+ c.fillStyle='#e74c3c';c.font='28px sans-serif';c.fillText('♥',92,120);c.fillStyle='#222';c.font='14px monospace';c.fillText('Мама и я',64,198)}
+function drawingOpen(){const src=document.createElement('canvas');src.width=src.height=200;drawPicture(src);let ord=[0,1,2,3];do{ord.sort(()=>Math.random()-.5)}while(ord.every((v,i)=>v===i));let sel=-1;
+ miniBox('РИСУНОК',b=>{b.innerHTML='<div style="font-size:12px;opacity:.7;max-width:280px">Собери рисунок: нажми на два кусочка, чтобы поменять их местами.</div><div id="dg" style="display:grid;grid-template-columns:repeat(2,110px);gap:3px"></div>';
+  const grid=$('dg');function render(){grid.innerHTML='';ord.forEach((p,pos)=>{const c=document.createElement('canvas');c.width=c.height=100;c.style.cssText='width:110px;height:110px;image-rendering:pixelated;border:2px solid '+(sel===pos?'#ffe2a8':'#333');c.getContext('2d').drawImage(src,(p%2)*100,((p/2)|0)*100,100,100,0,0,100,100);
+   c.onclick=()=>{if(sel<0){sel=pos;render();return}[ord[sel],ord[pos]]=[ord[pos],ord[sel]];sel=-1;Aud.play('click');render();if(ord.every((v,i)=>v===i)){setTimeout(()=>{miniClose();drawingDone()},500)}};grid.appendChild(c)})}render()})}
+function drawingDone(){G.mp.board=1;toast('Рисунок собран!');memory('m17')}
+/* ---- свет: лампочки-ловушки, мёртвая зона ---- */
+function inDead(){return G.px>=deadR.x0&&G.px<=deadR.x1+1&&G.py>=deadR.y0&&G.py<=deadR.y1+1&&!bulbOn(44,24)}
+function bulbOn(x,y){const b=bulbs.find(q=>q.x===x&&q.y===y);return b&&b.t>0}
+function bulbUse(e){if(e.t>0){say('Тёма','Лампочка уже горит.',1.6);return}e.t=24;Aud.play('buzz');Aud.tone(300,.5,'sine',.05,200);toast('Лампочка загорелась. Свет отпугнёт тех, кто рядом');
+ for(const m of MON){if(Math.hypot(m.x-e.cx,m.y-e.cy)<7){if(m.t==='shadow')m.st='fade';else m.stun=Math.max(m.stun,5)}}}
+function bulbLights(L){for(const e of bulbs){if(e.t<=0)continue;const s=S(e.cx,e.cy,30),fl=e.t<4?(Math.sin(G.t*30)>0?1:.3):1;L.push({x:s[0],y:s[1],r:86,a:.85*fl,col:[255,236,190]})}}
+/* ---- поиск игрушек ---- */
+function tqStart(){if(G.mp.tqDone){say('Тёма','Все игрушки уже вернулись на витрину.',2.4);return}if(MS.tqT>0){say('Тёма','Ищи: мишку, мячик и лошадку.',2.4);return}
+ MS.tqT=80;MS.tqGot=0;for(const e of tqItems){e.off=false;e.got=0}Aud.play('click');say('Список','Потерялись: мишка, мячик, лошадка. Найди их, пока не выключили свет!',4,'radio');bearSpawn()}
+function tqUpdate(dt){if(MS.tqT<=0)return;MS.tqT-=dt;if(MS.tqT<=0){for(const e of tqItems){e.off=true;e.got=0}MS.tqGot=0;G.hearts=Math.max(0,G.hearts-.5);toast('Время вышло. Игрушки снова спрятались');if(G.hearts<=0&&!G.lock)faint()}}
+function tqTake(e){e.got=1;e.off=1;MS.tqGot++;Aud.play('pick');toast('Нашёл: '+e.n+' ('+MS.tqGot+'/3)');if(MS.tqGot>=3){MS.tqT=0;G.mp.tqDone=1;addItemInv('batt',1);G.hearts=Math.min(5,G.hearts+.5);toast('Игрушки на месте. Получены батарейки');memory('m16')}}
+/* ---- красться ---- */
+function setSneak(v){G.sneak=v;const b=$('bS');if(b)b.classList.toggle('on',!!v);toast(v?'Крадёшься: тише и медленнее':'Обычный шаг')}
+addEventListener('keydown',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyC'){if(typeof G!=='undefined'&&G&&MODE==='play'&&!e.repeat)setSneak(!G.sneak)}});
+(function(){const b=$('bS');if(b){b.textContent='🤫';b.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();Hook.tap();if(typeof G!=='undefined'&&G&&MODE==='play')setSneak(!G.sneak)}}})();
+/* ---- взаимодействие ---- */
+function monInteract(e){MS.noise=Math.max(MS.noise,.6);
+ if(e.k==='mon'){const m=e.m;if(m.t==='bear'){if(G.mp.bkey||takeInv('bkey')){G.mp.bkey=1;m.st='dead';m.stun=0;G.mp.bear=2;Aud.tone(220,2,'triangle',.08,-120);toast('Ключ повернулся. Медведь затих');say('Тёма','Он просто старая игрушка. Грустная.',3);flash3('Испытание: «Медведь»')}else say('Тёма','Мне нужен его заводной ключ…',2.4)}return}
+ if(e.k==='hide'){if(G.hide)leaveHide();else enterHide(e);return}
+ if(e.k==='cbtn'){clownPress(e);return}
+ if(e.k==='panel'){if(G.mp.panel){say('Тёма','Щиток отключён.',1.8)}else wiresOpen();return}
+ if(e.k==='piece'){e.got=1;e.off=1;G.mp.drw[e.i]=1;Aud.play('pick');toast('Обрывок рисунка '+G.mp.drw.filter(Boolean).length+'/4');return}
+ if(e.k==='board'){if(G.mp.board){say('Тёма','Рисунок: мама и я. Теперь он целый.',2.8);return}if(G.mp.drw.every(Boolean))drawingOpen();else say('Тёма','Здесь не хватает обрывков рисунка. Их надо найти ('+G.mp.drw.filter(Boolean).length+'/4).',3.2);return}
+ if(e.k==='tqstart'){tqStart();return}if(e.k==='tqitem'){tqTake(e);return}
+ if(e.k==='bulb'){bulbUse(e);return}}
+function monTarget(){const m=monOf('bear');if(!m||m.st==='dead')return null;const d=Math.hypot(m.x-G.px,m.y-G.py);if(d<1.9&&anyLight(m.x,m.y)&&(G.mp.bkey||G.inv.some(s=>s&&s.id==='bkey')))return{k:'mon',m,cx:m.x,cy:m.y,label:'Завести ключом'};return null}
+function windupUse(){if(!takeInv('windup'))return;const x=G.px+G.fx*4.5,y=G.py+G.fy*4.5,sx=isSolid(x|0,y|0)?G.px:x,sy=isSolid(x|0,y|0)?G.py:y;noiseAt(sx,sy,8);Aud.play('click');toast('Игрушка затикала в стороне');for(let i=0;i<10;i++)setTimeout(()=>Aud.tone(1400+(i%2)*200,.05,'square',.04),i*500)}
+/* ---- главный цикл ---- */
+let monTick=0;
+function monUpdate(dt){if(!G||G.mode!=='play')return;MS.hurtCD-=dt;if(MS.decoy){MS.decoy.t-=dt;if(MS.decoy.t<=0)MS.decoy=null}
+ for(const b of bulbs)if(b.t>0)b.t-=dt;
+ const f=G.flags;if(!f.black||G.lock){return}
+ if(!G.mp)mpReset();
+ const tgt=G.mv?(G.sneak?.22:.75):0;MS.noise=Math.max(tgt,MS.noise-dt*1.4);
+ if(G.mv&&G.sneak&&G.stepT<=0){}
+ const px=G.px,py=G.py;
+ if(f.key||f.flash){
+  if(inZ(ZG,px,py)&&G.mp.bear!==2)bearSpawn();
+  if(inZ(ZE,px,py)&&!G.mp.kids)kidsSpawn();
+  if(inZ(ZF,px,py)&&!G.mp.clown)clownSpawn();
+  if(inZ(ZH,px,py)&&!G.mp.panel)robotSpawn();
+  MS.shNext-=dt;if(MS.shNext<=0&&!MON.some(m=>m.t==='bear'&&m.st==='chase')){MS.shNext=40+Math.random()*30;shadowSpawn()}}
+ if(!inZ(ZE,px,py)&&Math.abs(px-7)>16)killMon('kid');
+ for(let i=MON.length-1;i>=0;i--){const m=MON[i];if(!m)continue;if(Math.hypot(m.x-px,m.y-py)>34&&m.t!=='bear')continue;
+  if(m.t==='shadow')shadowUpdate(m,dt);else if(m.t==='bear')bearUpdate(m,dt);else if(m.t==='kid')kidUpdate(m,dt);else if(m.t==='clown')clownUpdate(m,dt);else if(m.t==='robot')robotUpdate(m,dt)}
+ dollUpdate(dt);tqUpdate(dt);
+ // музыка тревоги
+ let danger=0;for(const m of MON){if(m.t==='bear'&&m.st==='chase'||m.t==='robot'&&m.st==='invest'||m.t==='clown'&&Math.hypot(m.x-px,m.y-py)<6)danger=Math.max(danger,1-Math.hypot(m.x-px,m.y-py)/10)}
+ MS.danger=lerp(MS.danger||0,danger,Math.min(1,dt*2));if((monTick-=dt)<=0){monTick=.8;if(MS.danger>.15)Aud.set({ten:clamp(MS.danger*1.1,0,1)})}
+ if(!G.hide&&G.hide!==null){}
+ if(inDead()&&!G.seen.dead){G.seen.dead=1;say('Тёма','Свет здесь… не горит. Нужна лампочка на стене.',3)}
+ if(itFl.got&&!G.mp.cart){G.mp.cart=1;toast('Испытание «Лабиринт из тележек» пройдено')}
+ if(itK.got&&!G.mp.bkeyFound){G.mp.bkeyFound=1}}
+/* ---- рисование ---- */
+function drawMon(m){const s=S(m.x,m.y,0);const t=G.t;
+ g.fillStyle='rgba(0,0,0,.35)';const sw=m.t==='bear'?12:m.t==='shadow'?0:6;if(sw){g.beginPath();g.ellipse(s[0],s[1],sw,sw/2,0,0,6.3);g.fill()}
+ if(m.t==='bear'){const b=Math.sin(m.bob)*1,x=s[0],y=s[1]+b;const stunned=m.stun>0||m.st==='dead';
+  R(g,x-11,y-16,22,16,'#7a5232');R(g,x-12,y-14,24,10,'#8a6040');R(g,x-8,y-30,16,14,'#8a6040');R(g,x-10,y-33,5,5,'#7a5232');R(g,x+5,y-33,5,5,'#7a5232');R(g,x-6,y-26,2,2,'#111');R(g,x+3,y-26,2,2,stunned?'#111':'#d33');R(g,x-2,y-22,4,3,'#caa27a');R(g,x-4,y-20,8,1,'#2a1a10');
+  R(g,x-14,y-14,4,9,'#6a4528');R(g,x+10,y-14,4,9,'#6a4528');R(g,x-9,y-3,6,3,'#5a3a20');R(g,x+3,y-3,6,3,'#5a3a20');R(g,x-1,y-12,2,6,'#caa27a');if(m.st==='dead')R(g,x+12,y-24,3,3,'#e8c040');
+  if(m.watch>1.5){g.fillStyle='rgba(255,0,0,'+Math.min(.5,(m.watch-1.5)*.2)+')';g.fillRect(x-14,y-34,28,36)}}
+ else if(m.t==='clown'){const x=s[0],y=s[1],hop=m.fz?0:Math.abs(Math.sin(m.bob*2))*2;R(g,x-5,y-14-hop,10,11,'#e8d34a');R(g,x-5,y-14-hop,10,3,'#c0392b');R(g,x-4,y-22-hop,8,8,'#f1e0c8');R(g,x-6,y-24-hop,12,2,'#6a2a8a');R(g,x-3,y-19-hop,1,1,'#111');R(g,x+2,y-19-hop,1,1,'#111');R(g,x-1,y-17-hop,2,2,'#e22');R(g,x-4,y-3,3,3,'#222');R(g,x+1,y-3,3,3,'#222');
+  g.strokeStyle='#bbb';g.beginPath();g.moveTo(x+6,y-14-hop);g.lineTo(x+8,y-34-hop);g.stroke();g.fillStyle='#d22';g.beginPath();g.ellipse(x+8,y-38-hop,4,5,0,0,6.3);g.fill();R(g,x+6,y-40-hop,1,2,'#fff')}
+ else if(m.t==='robot'){const x=s[0],y=s[1],b=Math.sin(m.bob)*.7;R(g,x-7,y-5,14,5,'#3a3f48');R(g,x-6,y-17+b,12,12,'#6a7380');R(g,x-6,y-17+b,12,2,'#8a95a3');R(g,x-4,y-14+b,8,5,'#1a1d22');const led=m.st==='invest'?(Math.sin(m.led)>0?'#f22':'#611'):'#e8a020';R(g,x-3,y-13+b,2,2,led);R(g,x+1,y-13+b,2,2,led);R(g,x-1,y-23+b,2,6,'#555');R(g,x-2,y-25+b,4,2,m.st==='invest'?'#f33':'#7c7');R(g,x-9,y-14+b,3,8,'#555');R(g,x+6,y-14+b,3,8,'#555');
+  if(m.stun>0&&Math.random()<.4)R(g,x+(Math.random()*12-6),y-18+Math.random()*10,1,1,'#9cf')}
+ else if(m.t==='kid'){g.globalAlpha=m.a*(m.dis?1:(.8+.2*Math.sin(t*9)));const x=s[0],y=s[1];R(g,x-3,y-10,6,6,'#9fb8ff');R(g,x-3,y-16,6,6,'#b8c8ff');R(g,x-2,y-14,1,1,'#fff');R(g,x+1,y-14,1,1,'#fff');R(g,x-4,y-5,3,5,'#8fa8ee');R(g,x+1,y-5,3,5,'#8fa8ee');g.globalAlpha=1;
+  if(m.real&&anyLight(m.x,m.y)){for(const p of m.trail){const q=S(p[0],p[1],0);R(g,q[0]-1,q[1],2,1,'rgba(255,230,160,.8)')}}}}
+function drawDolls(){for(const q of dolls){const s=S(q.x,q.y,0),x=s[0],y=s[1];if(s[0]<-20||s[0]>VW+20||s[1]<-20||s[1]>VH+40)continue;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y,5,2.5,0,0,6.3);g.fill();
+  const hx=Math.sign(G.px-q.x)*1,hy=0;if(q.t==='mann'){R(g,x-3,y-22,6,13,'#d8d2c8');R(g,x-2,y-30,4,6,'#e8e2d8');R(g,x-3,y-9,2,9,'#c8c2b8');R(g,x+1,y-9,2,9,'#c8c2b8');R(g,x-4,y-21,1,8,'#c8c2b8');R(g,x+3,y-21,1,8,'#c8c2b8');if(!q.seen)R(g,x-1+hx,y-28,2,1,'#222')}
+  else{R(g,x-3,y-8,6,6,'#d69abd');R(g,x-3,y-14,6,6,'#f0cfae');R(g,x-1+hx,y-12,1,1,'#222');R(g,x+1+hx,y-12,1,1,'#222');R(g,x-4,y-15,8,2,'#7a3a2a');R(g,x-3,y-2,2,2,'#d69abd');R(g,x+1,y-2,2,2,'#d69abd')}}}
+function monTop(){ // поверх темноты: тень мамы и глаза во мраке
+ for(const m of MON){const s=S(m.x,m.y,0);if(s[0]<-30||s[0]>VW+30)continue;const d=Math.hypot(m.x-G.px,m.y-G.py);
+  if(m.t==='shadow'){g.save();g.globalAlpha=m.a*(.7+.3*Math.sin(G.t*13));const x=s[0],y=s[1];R(g,x-5,y-34,10,24,'#0a0710');R(g,x-4,y-42,8,9,'#0a0710');R(g,x-7,y-40,3,22,'#0a0710');R(g,x+4,y-40,3,22,'#0a0710');R(g,x-6,y-12,12,12,'#0a0710');R(g,x-3,y-38,1,2,'#d8d0ff');R(g,x+2,y-38,1,2,'#d8d0ff');g.globalAlpha=m.a*.25;g.fillStyle='#8a70c8';g.fillRect(x-9,y-44,18,46);g.restore()}
+  else if((m.t==='bear'||m.t==='clown'||m.t==='robot')&&d<7&&!anyLight(m.x,m.y)&&m.st!=='dead'){const x=s[0],y=s[1]-(m.t==='bear'?26:m.t==='robot'?14:18);g.fillStyle='rgba(255,40,40,'+(.5+.4*Math.sin(G.t*6))+')';g.fillRect(x-4,y,2,2);g.fillRect(x+2,y,2,2)}}}
+function monHud(){
+ if(MS.tqT>0){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(VW/2-48,44,96,12);g.fillStyle='#ffe2a8';g.font='8px monospace';g.textAlign='center';g.fillText('Игрушки '+MS.tqGot+'/3 · '+Math.ceil(MS.tqT)+' c',VW/2,53);g.textAlign='left'}
+ const r=monOf('robot');if(r&&inZ(ZH,G.px,G.py)){const w=60,x=VW/2-w/2,y=(MS.tqT>0?60:44);g.fillStyle='rgba(0,0,0,.55)';g.fillRect(x-2,y-2,w+4,9);g.fillStyle=MS.noise>.5?'#e55':MS.noise>.2?'#e8c040':'#6c6';g.fillRect(x,y,w*clamp(MS.noise,0,1),5);g.fillStyle='rgba(255,255,255,.4)';g.font='6px monospace';g.fillText('ШУМ',x+w+4,y+5)}
+ if(G.hide){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,VW,VH);g.fillStyle='#ffe2a8';g.font='8px monospace';g.textAlign='center';g.fillText('Ты прячешься…',VW/2,VH-44);g.textAlign='left'}}
+/* ---- рисование новых объектов ---- */
+const NEWK={piece:1,board:1,hide:1,cbtn:1,panel:1,tqstart:1,tqitem:1,bulb:1,mon:1};
+
+function drawDoll(q){const s=S(q.x,q.y,0),x=s[0],y=s[1];g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y,5,2.5,0,0,6.3);g.fill();const hx=Math.sign(G.px-q.x);
+ if(q.t==='mann'){R(g,x-3,y-22,6,13,'#d8d2c8');R(g,x-2,y-30,4,6,'#e8e2d8');R(g,x-3,y-9,2,9,'#c8c2b8');R(g,x+1,y-9,2,9,'#c8c2b8');R(g,x-4,y-21,1,8,'#c8c2b8');R(g,x+3,y-21,1,8,'#c8c2b8');if(!q.seen)R(g,x-1+hx,y-28,2,1,'#222')}
+ else{R(g,x-3,y-8,6,6,'#d69abd');R(g,x-3,y-14,6,6,'#f0cfae');R(g,x-1+hx,y-12,1,1,'#222');R(g,x+1+hx,y-12,1,1,'#222');R(g,x-4,y-15,8,2,'#7a3a2a');R(g,x-3,y-2,2,2,'#d69abd');R(g,x+1,y-2,2,2,'#d69abd')}}
+function drawNewEnt(e){const s=S(e.cx,e.cy,0),x=s[0],y=s[1],b=Math.sin(G.t*3+e.x)*.8;
+ if(e.k==='piece'){R(g,x-4,y-9+b,8,7,'#f4e7c8');R(g,x-3,y-8+b,3,2,'#e74c3c');R(g,x,y-6+b,3,2,'#3498db')}
+ else if(e.k==='board'){R(g,x-7,y-18,14,11,'#7a5232');R(g,x-6,y-17,12,9,'#c9a574');R(g,x-5,y-16,4,4,G.mp.drw[0]?'#f4e7c8':'#9a7a4a');R(g,x,y-16,4,4,G.mp.drw[1]?'#f4e7c8':'#9a7a4a');R(g,x-5,y-11,4,3,G.mp.drw[2]?'#f4e7c8':'#9a7a4a');R(g,x,y-11,4,3,G.mp.drw[3]?'#f4e7c8':'#9a7a4a');R(g,x-1,y-7,2,7,'#5a3a20')}
+ else if(e.k==='cbtn'){const c={red:'#e74c3c',blue:'#3498db',yellow:'#f1c40f'}[e.c];R(g,x-4,y-6,8,6,'#333');R(g,x-3,y-7,6,4,c)}
+ else if(e.k==='panel'){R(g,x-6,y-18,12,16,'#555a64');R(g,x-5,y-17,10,14,'#3a3e46');R(g,x-3,y-14,2,2,G.mp.panel?'#4f4':'#f44');R(g,x+1,y-14,2,2,'#e8c040');R(g,x-4,y-9,8,1,'#222')}
+ else if(e.k==='tqstart'){R(g,x-5,y-14,10,12,'#f4e7c8');R(g,x-4,y-12,6,1,'#555');R(g,x-4,y-9,7,1,'#555');R(g,x-4,y-6,5,1,'#555')}
+ else if(e.k==='tqitem'){R(g,x-3,y-8+b,6,6,e.n==='мишка'?'#8a6040':e.n==='мячик'?'#e74c3c':'#c0a060');R(g,x-1,y-7+b,2,2,'#fff')}
+ else if(e.k==='bulb'){const on=e.t>0;R(g,x-1,y-16,2,4,'#222');R(g,x-3,y-12,6,6,on?'#fff7c0':'#8a8460');if(on){g.fillStyle='rgba(255,240,170,.25)';g.fillRect(x-6,y-15,12,12)}}}
+function restoreMon(){killMon('bear');killMon('clown');killMon('robot');killMon('kid');killMon('shadow');MS.tqT=0;if(G.mp){for(let i=0;i<4;i++)if(G.mp.drw[i]){piece[i].got=1;piece[i].off=1}if(G.mp.tqDone)for(const e of tqItems){e.off=1;e.got=1}else for(const e of tqItems){e.off=true;e.got=0}if(G.mp.bkey)itK.got=itK.got||0}}
+for(const e of tqItems)e.off=true;
 /* ---------- ПОДСКАЗКИ ---------- */
 const HELP=[
 ['Цель',`<h4>Что делать</h4><p>Тёма потерялся в супермаркете. Найди маму. Свет в магазине гаснет, поэтому нужно искать источники света, двигаться от зоны к зоне и открывать закрытые проходы.</p>
 <h4>Как идти</h4><p>Проходи зоны по порядку. Строчка справа вверху подсказывает текущую цель. Закрытые проходы открываются ключом, картой доступа или после нужного события.</p>
 <h4>Воспоминания</h4><p>Иногда рядом с особыми местами и предметами можно нажать «Смотреть». Это воспоминание о маме. Каждое возвращает 1 сердце и складывается в рюкзаке, во вкладке «Воспоминания».</p>
 <h4>Сохранение</h4><p>Игра сохраняется сама на контрольных точках (появляется надпись «Контрольная точка»). Кнопка «Продолжить» в меню загрузит последнюю.</p>`],
-['Управление',`<table><tr><td>Стик</td><td>Идти. Левый нижний угол экрана.</td></tr><tr><td>✋ Взять</td><td>Взять предмет, открыть, посмотреть. Работает рядом с предметом, если он освещён.</td></tr><tr><td>🔦 Свет</td><td>Включить или выключить выбранный источник света.</td></tr><tr><td>🎒 Рюкзак</td><td>Предметы, описание, «Использовать», «Выбросить», вкладка «Воспоминания».</td></tr><tr><td>Слоты внизу</td><td>6 мест. Нажми на слот, чтобы выбрать предмет в руку.</td></tr><tr><td>Компьютер</td><td>Стрелки или WASD, E или пробел, F — свет, I — рюкзак, Esc — пропуск ролика.</td></tr></table>
+['Управление',`<table><tr><td>Стик</td><td>Идти. Левый нижний угол экрана.</td></tr><tr><td>✋ Взять</td><td>Взять предмет, открыть, посмотреть. Работает рядом с предметом, если он освещён.</td></tr><tr><td>🔦 Свет</td><td>Включить или выключить выбранный источник света.</td></tr><tr><td>🤫 Красться</td><td>Тише и медленнее. Нужна, чтобы пройти мимо робота. На компьютере Shift или C.</td></tr><tr><td>🎒 Рюкзак</td><td>Предметы, описание, «Использовать», «Выбросить», вкладка «Воспоминания».</td></tr><tr><td>Слоты внизу</td><td>6 мест. Нажми на слот, чтобы выбрать предмет в руку.</td></tr><tr><td>Компьютер</td><td>Стрелки или WASD, E или пробел, F — свет, I — рюкзак, Esc — пропуск ролика.</td></tr></table>
 <p>Совет: играй в наушниках, в тёмной комнате. Лучше держать телефон горизонтально.</p>`],
 ['Сердца и темнота',`<h4>Сердца</h4><p>У Тёмы 5 сердец, вверху слева. Они могут быть дробными.</p>
 <h4>Темнота</h4><p>После того как свет погас, 5 секунд в темноте ничего не происходит. Потом сердца начинают убывать, сначала медленно. Чем дольше стоишь в темноте, тем быстрее они уходят.</p>
@@ -1065,6 +1327,19 @@ const HELP=[
 <tr><td>Светящаяся игрушка</td><td>Очень слабое свечение, не гаснет. Освещает только самое близкое.</td></tr>
 <tr><td>Ключ и карта</td><td>Нужны для служебной двери и прохода у касс.</td></tr></table>
 <p>В руках работает только выбранный предмет. Время указано, пока свет включён. Выключенный свет заряд не тратит.</p>`],
+['Монстры',`<p>Оружия у Тёмы нет. Помогают свет, тишина, хитрость и загадки. Монстры видны только на свету, но в темноте иногда горят их глаза.</p>
+<h4>Тень мамы</h4><p>Высокая фигура в конце прохода. Зовёт голосом мамы. Настоящий голос мамы тёплый и жёлтый, ложный фиолетовый и шепчет «оставайся». Если подойти или посветить на неё фонариком, она исчезнет. Если подпустить, она холодом заберёт полсердца.</p>
+<h4>Плюшевый медведь</h4><p>Большой, медленный. Пятится от яркого света фонарика (замирает на 2 секунды). Если долго светить на него слабым светом, он ускоряется. Прячься в коробках (✋ у коробки), отвлекай заводной игрушкой, а найденным заводным ключом заведи его, и он затихнет навсегда.</p>
+<h4>Потерянные дети</h4><p>Три силуэта в отделе выпечки повторяют твои шаги зеркально. Настоящий оставляет светлые следы и шепчет, а фальшивые шагают. Фонарик рассеивает фальшивых. Дотронуться до фальшивого больно.</p>
+<h4>Клоун</h4><p>Двигается, только когда на него не смотрят: свет и взгляд замораживают его. Вспышка фонарика оглушает. Отключить можно загадкой: найди записку в отделе бытовой химии и нажми кнопки в нужном порядке.</p>
+<h4>Игрушечный робот</h4><p>Бродит по электронике и реагирует на шум. Шкала шума вверху. Кнопка 🤫 (или Shift/C) включает режим «красться»: медленно и почти без звука. Отвлеки робота заводной игрушкой или отключи его в электрощитке.</p>`],
+['Испытания',`<h4>Прятки</h4><p>Подойди к коробке и нажми ✋. Выйти можно тем же нажатием. Не выходи, пока медведь рядом.</p>
+<h4>Электрощиток</h4><p>В электронике, у восточной стены. Соедини провода одного цвета. Ошибка вызывает вспышку, и робот придёт на шум.</p>
+<h4>Собрать рисунок</h4><p>Четыре обрывка детского рисунка разбросаны по магазину. Собери их и приложи к доске рядом со входом. Получишь воспоминание.</p>
+<h4>Лабиринт из тележек</h4><p>В коридоре склада две тележки перегородили проход. Передвинь их, и за ними найдёшь батарейки.</p>
+<h4>Тихие шаги</h4><p>Пройди электронику к щитку, не разбудив робота. Следи за шкалой шума.</p>
+<h4>Поиск игрушек</h4><p>В игрушечном отделе прочитай список на стенде у центрального прохода. За 80 секунд найди мишку, мячик и лошадку. Не успел: потеряешь полсердца, и игрушки спрячутся снова. Может прийти медведь.</p>
+<h4>Лампочки</h4><p>Кнопки-лампочки на стенах дают свет на 24 секунды и оглушают монстров рядом. Есть место, где фонарики не горят совсем. Там помогает только лампочка.</p>`],
 ['Магазин',`<h4>Свет в магазине</h4><p>Пока горят лампы, всё видно. После отключения питания работают только твои источники света, редкие вспышки ламп и светящиеся вывески.</p>
 <h4>Что происходит в темноте</h4><p>Слышны шаги, шёпот и скрип тележек. Иногда лампы мигают, тележки двигаются сами. Это пугает, но не наносит урон. Урон наносит только долгое пребывание в темноте.</p>
 <h4>Тележки</h4><p>Некоторые тележки можно толкать. Двигать их можно, подойдя вплотную.</p>`]];
